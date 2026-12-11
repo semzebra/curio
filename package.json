@@ -1,0 +1,49 @@
+{
+  "name": "curio-caa",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Curió: comunicação alternativa aberta, offline, em português",
+  "license": "GPL-3.0-only",
+  "homepage": "https://curio.semzebra.com.br",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/semzebra/curio.git"
+  },
+  "bugs": "https://github.com/semzebra/curio/issues",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "format": "prettier --write src tests scripts *.ts *.html",
+    "format:check": "prettier --check src tests scripts *.ts *.html",
+    "check": "npm run format:check && npm run typecheck && npm run test && npm run test:e2e",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "dependencies": {
+    "@fontsource/andika": "^5.3.1",
+    "dexie": "^4.4.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  }
+}

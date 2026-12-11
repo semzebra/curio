@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+dev-dist/
+__pycache__/
+.env*
+design/ilustracoes/folha.html

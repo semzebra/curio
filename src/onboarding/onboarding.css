@@ -1,0 +1,116 @@
+.welcome {
+  min-height: 100vh;
+  max-width: none;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 60px;
+  background: #fff;
+}
+.welcome > img {
+  width: min(440px, 34vw);
+}
+.welcome > div {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.welcome h1 {
+  margin: 0;
+  font-size: 88px;
+  line-height: 1;
+  color: var(--chestnut);
+}
+.welcome p {
+  margin: 0;
+}
+.welcome .slogan {
+  font-size: 34px;
+}
+.welcome .note {
+  font-size: 22px;
+  color: var(--mute);
+}
+.welcome .primary,
+.pick-grid .primary {
+  min-height: 72px;
+  padding: 0 44px;
+  font-size: 24px;
+}
+.pick-grid {
+  min-height: 100vh;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 48px;
+  padding: 48px;
+}
+.pick-grid .options {
+  width: min(400px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+.pick-grid h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.2;
+}
+.pick-grid p {
+  margin: 0;
+  font-size: 20px;
+  color: var(--mute);
+}
+.option-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 24px;
+  text-align: left;
+  border: 5px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+.option-card[aria-pressed='true'] {
+  border-color: var(--chestnut);
+}
+.option-card strong {
+  font-size: 26px;
+}
+.option-card span {
+  font-size: 19px;
+  color: var(--mute);
+}
+.preview {
+  flex: 1 1 480px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  padding: 20px;
+  border: 10px solid var(--ink);
+  border-radius: 28px;
+  background: #fff;
+}
+.preview .cell {
+  height: 112px;
+  display: block;
+  padding: 0;
+  border-width: 3px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.preview .cell::before {
+  display: none;
+}
+.preview .cell[data-off='true'] {
+  visibility: hidden;
+}
+main.welcome,
+main.pick-grid {
+  max-width: none;
+}

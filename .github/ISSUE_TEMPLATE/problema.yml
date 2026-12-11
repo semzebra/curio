@@ -1,0 +1,25 @@
+name: Algo não funcionou
+description: Um erro, uma tela estranha, um som que não saiu.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues são públicas. Não inclua nome, foto, voz ou diagnóstico de nenhuma criança.
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu?
+      description: E o que você esperava que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passo a passo para repetir
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho, sistema e navegador
+      placeholder: Tablet X, Android 15, Chrome
+    validations:
+      required: true

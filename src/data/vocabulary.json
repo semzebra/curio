@@ -1,0 +1,327 @@
+{
+  "home": "inicio",
+  "starter": [
+    "quero",
+    "comer",
+    "beber",
+    "mais",
+    "ajuda",
+    "nao",
+    "acabou",
+    "banheiro",
+    "pasta-comidas"
+  ],
+  "buttons": {
+    "eu": {
+      "id": "eu",
+      "label": "eu",
+      "symbol": "eu",
+      "wordClass": "person"
+    },
+    "quero": {
+      "id": "quero",
+      "label": "quero",
+      "symbol": "quero",
+      "wordClass": "verb"
+    },
+    "comer": {
+      "id": "comer",
+      "label": "comer",
+      "symbol": "comer",
+      "wordClass": "verb"
+    },
+    "beber": {
+      "id": "beber",
+      "label": "beber",
+      "symbol": "beber",
+      "wordClass": "verb"
+    },
+    "mamae": {
+      "id": "mamae",
+      "label": "mamãe",
+      "symbol": "mamae",
+      "wordClass": "person"
+    },
+    "mais": {
+      "id": "mais",
+      "label": "mais",
+      "symbol": "mais",
+      "wordClass": "descriptive"
+    },
+    "ajuda": {
+      "id": "ajuda",
+      "label": "ajuda",
+      "symbol": "ajuda",
+      "wordClass": "verb"
+    },
+    "brincar": {
+      "id": "brincar",
+      "label": "brincar",
+      "symbol": "brincar",
+      "wordClass": "verb"
+    },
+    "banheiro": {
+      "id": "banheiro",
+      "label": "banheiro",
+      "symbol": "banheiro",
+      "wordClass": "noun"
+    },
+    "papai": {
+      "id": "papai",
+      "label": "papai",
+      "symbol": "papai",
+      "wordClass": "person"
+    },
+    "sim": {
+      "id": "sim",
+      "label": "sim",
+      "symbol": "sim",
+      "wordClass": "social"
+    },
+    "nao": {
+      "id": "nao",
+      "label": "não",
+      "symbol": "nao",
+      "wordClass": "negation"
+    },
+    "acabou": {
+      "id": "acabou",
+      "label": "acabou",
+      "symbol": "acabou",
+      "wordClass": "social"
+    },
+    "parar": {
+      "id": "parar",
+      "label": "parar",
+      "symbol": "parar",
+      "wordClass": "negation"
+    },
+    "dormir": {
+      "id": "dormir",
+      "label": "dormir",
+      "symbol": "dormir",
+      "wordClass": "verb"
+    },
+    "pasta-comidas": {
+      "id": "pasta-comidas",
+      "label": "comidas",
+      "symbol": "comidas",
+      "wordClass": "folder",
+      "opens": "comidas"
+    },
+    "pasta-brinquedos": {
+      "id": "pasta-brinquedos",
+      "label": "brinquedos",
+      "symbol": "brinquedos",
+      "wordClass": "folder",
+      "opens": "brinquedos"
+    },
+    "pasta-sentir": {
+      "id": "pasta-sentir",
+      "label": "sentir",
+      "symbol": "sentimentos",
+      "wordClass": "folder",
+      "opens": "sentir"
+    },
+    "agua": {
+      "id": "agua",
+      "label": "água",
+      "symbol": "agua",
+      "wordClass": "noun"
+    },
+    "suco": {
+      "id": "suco",
+      "label": "suco",
+      "symbol": "suco",
+      "wordClass": "noun"
+    },
+    "leite": {
+      "id": "leite",
+      "label": "leite",
+      "symbol": "leite",
+      "wordClass": "noun"
+    },
+    "banana": {
+      "id": "banana",
+      "label": "banana",
+      "symbol": "banana",
+      "wordClass": "noun"
+    },
+    "maca": {
+      "id": "maca",
+      "label": "maçã",
+      "symbol": "maca",
+      "wordClass": "noun"
+    },
+    "pao": {
+      "id": "pao",
+      "label": "pão",
+      "symbol": "pao",
+      "wordClass": "noun"
+    },
+    "arroz": {
+      "id": "arroz",
+      "label": "arroz e feijão",
+      "symbol": "arroz",
+      "wordClass": "noun"
+    },
+    "biscoito": {
+      "id": "biscoito",
+      "label": "biscoito",
+      "symbol": "biscoito",
+      "wordClass": "noun"
+    },
+    "pao-de-queijo": {
+      "id": "pao-de-queijo",
+      "label": "pão de queijo",
+      "symbol": "pao-de-queijo",
+      "wordClass": "noun"
+    },
+    "iogurte": {
+      "id": "iogurte",
+      "label": "iogurte",
+      "symbol": "iogurte",
+      "wordClass": "noun"
+    },
+    "bola": {
+      "id": "bola",
+      "label": "bola",
+      "symbol": "bola",
+      "wordClass": "noun"
+    },
+    "carrinho": {
+      "id": "carrinho",
+      "label": "carrinho",
+      "symbol": "carrinho",
+      "wordClass": "noun"
+    },
+    "blocos": {
+      "id": "blocos",
+      "label": "blocos",
+      "symbol": "blocos",
+      "wordClass": "noun"
+    },
+    "dinossauro": {
+      "id": "dinossauro",
+      "label": "dinossauro",
+      "symbol": "dinossauro",
+      "wordClass": "noun"
+    },
+    "bolhas": {
+      "id": "bolhas",
+      "label": "bolhas",
+      "symbol": "bolhas",
+      "wordClass": "noun"
+    },
+    "massinha": {
+      "id": "massinha",
+      "label": "massinha",
+      "symbol": "massinha",
+      "wordClass": "noun"
+    },
+    "livro": {
+      "id": "livro",
+      "label": "livro",
+      "symbol": "livro",
+      "wordClass": "noun"
+    },
+    "musica": {
+      "id": "musica",
+      "label": "música",
+      "symbol": "musica",
+      "wordClass": "noun"
+    },
+    "feliz": {
+      "id": "feliz",
+      "label": "feliz",
+      "symbol": "feliz",
+      "wordClass": "descriptive"
+    },
+    "triste": {
+      "id": "triste",
+      "label": "triste",
+      "symbol": "triste",
+      "wordClass": "descriptive"
+    },
+    "bravo": {
+      "id": "bravo",
+      "label": "bravo",
+      "symbol": "bravo",
+      "wordClass": "descriptive"
+    },
+    "medo": {
+      "id": "medo",
+      "label": "com medo",
+      "symbol": "medo",
+      "wordClass": "descriptive"
+    },
+    "cansado": {
+      "id": "cansado",
+      "label": "cansado",
+      "symbol": "cansado",
+      "wordClass": "descriptive"
+    },
+    "calmo": {
+      "id": "calmo",
+      "label": "calmo",
+      "symbol": "calmo",
+      "wordClass": "descriptive"
+    },
+    "dor": {
+      "id": "dor",
+      "label": "dor",
+      "symbol": "dor",
+      "wordClass": "descriptive"
+    },
+    "abraco": {
+      "id": "abraco",
+      "label": "abraço",
+      "symbol": "abraco",
+      "wordClass": "descriptive"
+    },
+    "barulho": {
+      "id": "barulho",
+      "label": "barulho",
+      "symbol": "fone",
+      "wordClass": "descriptive"
+    }
+  },
+  "boards": {
+    "inicio": {
+      "id": "inicio",
+      "name": "Início",
+      "cells": [
+        ["eu", "quero", "comer", "beber", "mamae", "pasta-comidas"],
+        ["mais", "ajuda", "brincar", "banheiro", "papai", "pasta-brinquedos"],
+        ["sim", "nao", "acabou", "parar", "dormir", "pasta-sentir"]
+      ]
+    },
+    "comidas": {
+      "id": "comidas",
+      "name": "Comidas",
+      "cells": [
+        ["eu", "quero", "agua", "suco", "leite", "banana"],
+        ["mais", "ajuda", "maca", "pao", "arroz", "biscoito"],
+        ["sim", "nao", "pao-de-queijo", "iogurte", null, null]
+      ]
+    },
+    "brinquedos": {
+      "id": "brinquedos",
+      "name": "Brinquedos",
+      "cells": [
+        ["eu", "quero", "bola", "carrinho", "blocos", "dinossauro"],
+        ["mais", "ajuda", "bolhas", "massinha", "livro", "musica"],
+        ["sim", "nao", null, null, null, null]
+      ]
+    },
+    "sentir": {
+      "id": "sentir",
+      "name": "Sentir",
+      "cells": [
+        ["eu", "quero", "feliz", "triste", "bravo", "medo"],
+        ["mais", "ajuda", "cansado", "calmo", "dor", "abraco"],
+        ["sim", "nao", "barulho", null, null, null]
+      ]
+    }
+  }
+}

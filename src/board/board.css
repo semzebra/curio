@@ -1,0 +1,305 @@
+.board-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  padding: max(14px, env(safe-area-inset-top)) 20px 20px;
+  background: var(--bg);
+  /* sem rolagem, zoom, seleção de texto ou menu ao segurar */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+.board-screen img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.board-screen button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+.board-screen svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.bar {
+  display: flex;
+  gap: 14px;
+  height: clamp(96px, 17vh, 150px);
+  flex: none;
+}
+.control {
+  flex: none;
+  width: clamp(80px, 9vw, 128px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 3px 0 rgb(34 31 41 / 16%);
+  padding: 8px;
+}
+.control img {
+  width: 70%;
+  max-height: 70%;
+}
+.control svg {
+  width: 52px;
+  height: 52px;
+}
+.control:active {
+  transform: scale(0.96);
+}
+.control.speak {
+  width: clamp(104px, 12vw, 168px);
+  background: var(--chestnut);
+  box-shadow: 0 4px 0 #6f2c18;
+  color: #fff;
+  font-weight: 700;
+  font-size: 22px;
+}
+.sentence {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+  overflow: hidden;
+  background: #fff;
+  border: 3px solid var(--line);
+  border-radius: 24px;
+}
+.sentence li {
+  flex: 0 1 116px;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.sentence img {
+  width: 100%;
+  min-height: 0;
+  flex: 0 1 80px;
+  object-fit: contain;
+}
+.sentence span {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+.lock {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 4px 2px;
+  border: 0;
+  border-radius: 8px 0 0;
+  background: transparent;
+  color: #8a8794;
+}
+.lock svg {
+  width: 18px;
+  height: 18px;
+}
+.lock[data-pressing='true'] {
+  background: linear-gradient(var(--ink), var(--ink)) bottom left / 0 5px no-repeat #fff;
+  animation: fill 2s linear forwards;
+  color: #1d5fd0;
+}
+@keyframes fill {
+  to {
+    background-size: 100% 5px;
+  }
+}
+.sentence-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.enlarge {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+}
+.board-screen[data-portrait='true'] .grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+}
+.board-screen[data-portrait='true'] .bar {
+  height: 136px;
+}
+.board-screen[data-portrait='true'] .cell span {
+  font-size: clamp(14px, 2.9vw, 23px);
+}
+.grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.cell {
+  --fill: #fff;
+  --edge: #575e6d;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 4px solid var(--edge);
+  border-radius: 24px;
+  background: var(--fill);
+  box-shadow: 0 4px 0 rgb(34 31 41 / 14%);
+}
+.cell img {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+}
+.cell span {
+  font-size: clamp(14px, 1.7vw, 22px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+.cell[data-class='person'] {
+  --fill: #fff0b3;
+  --edge: #b98c00;
+}
+.cell[data-class='verb'] {
+  --fill: #d7f0d3;
+  --edge: #358a43;
+}
+.cell[data-class='descriptive'] {
+  --fill: #d8e9fb;
+  --edge: #3474bd;
+}
+.cell[data-class='noun'] {
+  --fill: #ffe2c6;
+  --edge: #c4690f;
+}
+.cell[data-class='social'] {
+  --fill: #fbdce6;
+  --edge: #c24e77;
+}
+.cell[data-class='question'] {
+  --fill: #e8dff8;
+  --edge: #7b57bc;
+}
+.cell[data-class='negation'] {
+  --fill: #fbd5cf;
+  --edge: #bc3925;
+}
+/* aba de pasta */
+.cell[data-class='folder']::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -12px;
+  width: 40%;
+  height: 14px;
+  border-radius: 12px 12px 0 0;
+  background: var(--edge);
+}
+.cell[data-selected='true'],
+.cell[data-pressing='true'] {
+  outline: 8px solid var(--ink);
+  transform: scale(1.03);
+  z-index: 1;
+}
+/* com "segurar para ativar", a borda mostra o tempo passando */
+.cell[data-pressing='true'] {
+  outline-color: color-mix(in srgb, var(--ink) 20%, transparent);
+  animation: hold var(--hold) linear forwards;
+}
+@keyframes hold {
+  to {
+    outline-color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-selected='true'],
+  .cell[data-pressing='true'],
+  .control:active {
+    transform: none;
+  }
+}
+.full-sentence .child-head {
+  position: absolute;
+}
+.full-sentence .cards {
+  width: 100%;
+}
+.full-sentence .card.cell {
+  flex: 0 1 calc(320 * var(--u));
+  min-width: 0;
+  height: calc(400 * var(--u));
+  border-width: 6px;
+}
+.full-sentence .card.cell img {
+  flex: 0 1 calc(270 * var(--u));
+  width: 90%;
+}
+.full-sentence .card.cell span {
+  font-size: calc(44 * var(--u));
+}
+.full-sentence .again {
+  border-radius: 60px;
+}
+.full-sentence .again img {
+  height: calc(90 * var(--u));
+}
+.full-sentence .card.cell img,
+.big-preview.cell img {
+  max-height: none;
+}
+.full-sentence .card.cell {
+  border-color: var(--edge);
+  background: var(--fill);
+}
+.control.menu-button {
+  width: clamp(92px, 11.7vw, 150px);
+  gap: 2px;
+  border: 4px solid var(--ink);
+  font-size: clamp(11px, 1.45vw, 19px);
+  font-weight: 700;
+}
+.control.menu-button img {
+  width: 100%;
+  min-height: 0;
+  flex: 0 1 84px;
+}
+.control.menu-button[data-pressing='true'] {
+  outline: 8px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  animation: hold var(--hold) linear forwards;
+}

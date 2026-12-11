@@ -1,0 +1,17 @@
+name: Ideia ou vocabulário
+description: Funcionalidade, figura ou palavra que faz falta.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Issues são públicas. Descreva a situação sem identificar nenhuma criança.
+  - type: textarea
+    id: situacao
+    attributes:
+      label: Em que situação isso faz falta?
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: O que você sugere?
