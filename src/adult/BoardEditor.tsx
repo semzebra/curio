@@ -1,8 +1,20 @@
 import { useState } from 'react';
-import { showAll, showStarter, swapCells, toggleHidden, type Library } from '../data/library';
+import {
+  missingOriginals,
+  moveBlocker,
+  moveButton,
+  removeBlocker,
+  removeButton,
+  restoreOriginals,
+  sharedIds,
+  showAll,
+  showStarter,
+  toggleHidden,
+  type Library,
+} from '../data/library';
 import { useChild } from '../ui/context';
 
-type Mode = 'visibility' | 'move' | 'edit';
+type Mode = 'visibility' | 'move' | 'remove' | 'edit';
 
 const MODES: { id: Mode; name: string; help: string }[] = [
   {
@@ -13,7 +25,12 @@ const MODES: { id: Mode; name: string; help: string }[] = [
   {
     id: 'move',
     name: 'Mover',
-    help: 'Toque numa figura e depois no destino. Evite mover o que a criança já sabe achar. Palavras que aparecem nas pastas mudam em todas.',
+    help: 'Toque numa figura e depois no destino. Para levar a figura a outra prancha, troque de prancha nas abas antes de escolher o destino. Evite mover o que a criança já sabe achar.',
+  },
+  {
+    id: 'remove',
+    name: 'Tirar',
+    help: 'Toque numa figura para tirá-la da prancha. O botão Desfazer traz de volta.',
   },
   { id: 'edit', name: 'Editar', help: 'Toque numa figura para editar, ou num espaço vazio.' },
 ];
@@ -31,7 +48,8 @@ type Props = {
 export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFigure }: Props) {
   const { library, src } = useChild();
   const [mode, setMode] = useState<Mode>('visibility');
-  const [moving, setMoving] = useState<number>();
+  const [moving, setMoving] = useState<{ boardId: string; index: number }>();
+  const [confirming, setConfirming] = useState<string>();
   const [notice, setNotice] = useState('');
   const board = library.boards[boardId];
   const cells = board.cells.flat();
@@ -39,18 +57,49 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
   const filled = cells.filter((id) => id !== null);
   const visible = filled.filter((id) => !hidden.has(id)).length;
 
+  const core = sharedIds(library);
+  const movingId = moving ? library.boards[moving.boardId]?.cells.flat()[moving.index] : null;
+  const movingLabel = movingId ? library.buttons[movingId]?.label : '';
+
   function tap(index: number) {
     const id = cells[index];
     setNotice('');
+    if (mode !== 'remove') setConfirming(undefined);
     if (mode === 'visibility') {
       if (id) onCommit(toggleHidden(library, id));
     } else if (mode === 'edit') onFigure(index);
-    else if (moving === undefined) {
-      if (id) setMoving(index);
+    else if (mode === 'remove') {
+      if (id) remove(id);
+    } else if (moving === undefined) {
+      if (id) setMoving({ boardId, index });
     } else {
-      if (moving !== index) onCommit(swapCells(library, boardId, moving, index));
+      const to = { boardId, index };
+      const blocker = moveBlocker(library, moving, to);
+      if (blocker) return setNotice(blocker);
+      const same = moving.boardId === boardId && moving.index === index;
+      if (!same) onCommit(moveButton(library, moving, to));
       setMoving(undefined);
     }
+  }
+
+  function remove(id: string) {
+    const blocker = removeBlocker(library, id);
+    if (blocker) return setNotice(blocker);
+    const label = library.buttons[id].label;
+    // núcleo e pastas pedem um segundo toque: some de todas as pranchas
+    if ((core.has(id) || library.buttons[id].opens) && confirming !== id) {
+      setConfirming(id);
+      return setNotice(
+        core.has(id)
+          ? `“${label}” sai de todas as pranchas. Toque de novo para tirar.`
+          : `A pasta “${label}” vai embora. Toque de novo para tirar.`,
+      );
+    }
+    setConfirming(undefined);
+    const folder = library.buttons[id].opens;
+    onCommit(removeButton(library, id));
+    if (folder === boardId) onBoard(library.home);
+    setNotice(`“${label}” foi tirada. Use Desfazer para trazer de volta.`);
   }
 
   function newFigure() {
@@ -77,7 +126,9 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
             type="button"
             aria-pressed={b.id === boardId}
             onClick={() => {
-              setMoving(undefined);
+              // com uma figura na mão, trocar de aba leva ela junto
+              setConfirming(undefined);
+              setNotice('');
               onBoard(b.id);
             }}
           >
@@ -92,6 +143,8 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
             aria-pressed={m.id === mode}
             onClick={() => {
               setMoving(undefined);
+              setConfirming(undefined);
+              setNotice('');
               setMode(m.id);
             }}
           >
@@ -118,7 +171,26 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
         >
           Mostrar todas
         </button>
+        {missingOriginals(library).length > 0 && (
+          <button
+            type="button"
+            className="outline"
+            onClick={() => onCommit(restoreOriginals(library))}
+          >
+            Trazer de volta as originais ({missingOriginals(library).length})
+          </button>
+        )}
       </div>
+      {moving && (
+        <p className="moving-bar" role="status">
+          Movendo “{movingLabel}”
+          {moving.boardId === boardId ? '' : ` de ${library.boards[moving.boardId].name}`}. Escolha
+          o lugar nesta prancha ou troque de aba.{' '}
+          <button type="button" className="link" onClick={() => setMoving(undefined)}>
+            Cancelar
+          </button>
+        </p>
+      )}
       <p role="alert" className="notice">
         {notice}
       </p>
@@ -133,14 +205,16 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
                 : 'Esconder'
               : mode === 'move'
                 ? 'Mover'
-                : 'Editar';
+                : mode === 'remove'
+                  ? 'Tirar'
+                  : 'Editar';
           return (
             <button
               key={index}
               type="button"
               data-hidden={off}
               data-empty={!button}
-              data-moving={moving === index}
+              data-moving={moving?.boardId === boardId && moving.index === index}
               aria-label={button ? `${verb} ${button.label}` : `Espaço vazio ${index + 1}`}
               onClick={() => tap(index)}
             >

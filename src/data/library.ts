@@ -111,17 +111,45 @@ export function saveButton(
   return { ...library, buttons, boards: { ...library.boards, [boardId]: board } };
 }
 
-/** Pastas e núcleo não podem ser tirados, apenas escondidos. */
-export const canRemove = (library: Library, id: string) =>
-  !library.buttons[id]?.opens && !sharedIds(library).has(id);
+const cellsOf = (library: Library, boardId: string) => library.boards[boardId]?.cells.flat() ?? [];
 
+/** A prancha e todas as que se alcançam abrindo pastas a partir dela. */
+function reachable(library: Library, boardId: string): Set<string> {
+  const seen = new Set<string>();
+  const visit = (id: string) => {
+    if (seen.has(id) || !library.boards[id]) return;
+    seen.add(id);
+    for (const cell of cellsOf(library, id)) {
+      const opens = cell ? library.buttons[cell]?.opens : undefined;
+      if (opens) visit(opens);
+    }
+  };
+  visit(boardId);
+  return seen;
+}
+
+/** Por que a figura não pode ser tirada agora; `null` quando pode. */
+export function removeBlocker(library: Library, id: string): string | null {
+  const opens = library.buttons[id]?.opens;
+  if (opens && cellsOf(library, opens).some((cell) => cell !== null)) {
+    return 'Esvazie a pasta antes: mova ou tire as figuras que estão nela.';
+  }
+  return null;
+}
+
+export const canRemove = (library: Library, id: string) => removeBlocker(library, id) === null;
+
+/** Tira a figura de todas as pranchas. Uma pasta vazia leva a prancha junto. */
 export function removeButton(library: Library, id: string): Library {
-  if (!canRemove(library, id)) return library;
+  if (!library.buttons[id] || !canRemove(library, id)) return library;
+  const folder = library.buttons[id].opens;
   const boards = Object.fromEntries(
-    Object.entries(library.boards).map(([key, board]) => [
-      key,
-      { ...board, cells: board.cells.map((row) => row.map((c) => (c === id ? null : c))) },
-    ]),
+    Object.entries(library.boards)
+      .filter(([key]) => key !== folder)
+      .map(([key, board]) => [
+        key,
+        { ...board, cells: board.cells.map((row) => row.map((c) => (c === id ? null : c))) },
+      ]),
   );
   const buttons = { ...library.buttons };
   delete buttons[id];
@@ -131,6 +159,92 @@ export function removeButton(library: Library, id: string): Library {
     buttons,
     hidden: library.hidden.filter((other) => other !== id),
     starter: library.starter.filter((other) => other !== id),
+  };
+}
+
+/** Figuras do vocabulário original que não estão mais na prancha da família. */
+export const missingOriginals = (library: Library): string[] =>
+  Object.keys(vocabulary.buttons).filter((id) => !library.buttons[id]);
+
+/**
+ * Traz de volta as figuras originais tiradas. Cada uma volta ao lugar de antes
+ * ou, se ele foi tomado, ao primeiro espaço vazio da mesma prancha.
+ */
+export function restoreOriginals(library: Library): Library {
+  const next: Library = structuredClone(library);
+  // pastas primeiro: as figuras de dentro precisam da prancha
+  const ids = missingOriginals(library).sort(
+    (a, b) => Number(!!vocabulary.buttons[b].opens) - Number(!!vocabulary.buttons[a].opens),
+  );
+  for (const id of ids) {
+    const original = vocabulary.buttons[id];
+    if (original.opens && !next.boards[original.opens]) {
+      const board = vocabulary.boards[original.opens];
+      next.boards[board.id] = { ...board, cells: board.cells.map((row) => row.map(() => null)) };
+    }
+    let placed = false;
+    for (const [boardId, board] of Object.entries(vocabulary.boards)) {
+      const wanted = board.cells.flat().indexOf(id);
+      if (wanted < 0 || !next.boards[boardId]) continue;
+      const flat = next.boards[boardId].cells.flat();
+      const at = flat[wanted] === null ? wanted : flat.indexOf(null);
+      if (at < 0) continue;
+      flat[at] = id;
+      next.boards[boardId] = { ...next.boards[boardId], cells: toRows(flat) };
+      placed = true;
+    }
+    if (!placed) continue;
+    next.buttons[id] = structuredClone(original);
+    if (vocabulary.starter.includes(id)) next.starter.push(id);
+  }
+  return next;
+}
+
+/** Por que a figura não pode ir para lá; `null` quando pode. Dentro da mesma prancha, sempre pode. */
+export function moveBlocker(
+  library: Library,
+  from: { boardId: string; index: number },
+  to: { boardId: string; index: number },
+): string | null {
+  if (from.boardId === to.boardId) return null;
+  const mine = cellsOf(library, from.boardId)[from.index];
+  const theirs = cellsOf(library, to.boardId)[to.index];
+  if (!mine) return 'Não há figura para mover.';
+  const shared = sharedIds(library);
+  if (shared.has(mine)) {
+    return 'As palavras do núcleo ficam em todas as pastas, no mesmo lugar. Elas só trocam de lugar dentro da mesma prancha.';
+  }
+  if (theirs && shared.has(theirs)) return 'Esse lugar é de uma palavra do núcleo.';
+  // uma pasta não pode ir parar dentro dela mesma, nem de uma pasta que ela contém
+  const inside = (folder: string | undefined, board: string) =>
+    !!folder && reachable(library, folder).has(board);
+  if (inside(library.buttons[mine].opens, to.boardId)) {
+    return 'Uma pasta não pode ir para dentro dela mesma.';
+  }
+  if (theirs && inside(library.buttons[theirs].opens, from.boardId)) {
+    return 'Essa troca deixaria uma pasta dentro dela mesma.';
+  }
+  return null;
+}
+
+/** Leva a figura para outra posição, de outra prancha se for o caso; quem estava lá vai para a origem. */
+export function moveButton(
+  library: Library,
+  from: { boardId: string; index: number },
+  to: { boardId: string; index: number },
+): Library {
+  if (from.boardId === to.boardId) return swapCells(library, from.boardId, from.index, to.index);
+  if (moveBlocker(library, from, to)) return library;
+  const source = cellsOf(library, from.boardId);
+  const target = cellsOf(library, to.boardId);
+  [source[from.index], target[to.index]] = [target[to.index], source[from.index]];
+  return {
+    ...library,
+    boards: {
+      ...library.boards,
+      [from.boardId]: { ...library.boards[from.boardId], cells: toRows(source) },
+      [to.boardId]: { ...library.boards[to.boardId], cells: toRows(target) },
+    },
   };
 }
 

@@ -9,6 +9,8 @@ test.use({
 });
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const tab = (page: Page, name: string) =>
+  page.getByRole('group', { name: 'Prancha' }).getByRole('button', { name, exact: true });
 
 async function addFigure(page: Page, label: string) {
   await openAdult(page);
@@ -80,6 +82,55 @@ test('editor esconde, move e desfaz', async ({ page }) => {
   expect(beber.x).toBeLessThan(comer.x);
 });
 
+test('o menu do adulto não leva de volta para fora da área', async ({ page }) => {
+  await openAdult(page);
+  await expect(page.locator('nav').getByRole('button', { name: 'Atividades' })).toHaveCount(0);
+});
+
+test('tira uma figura da prancha, e o desfazer e as originais a trazem de volta', async ({
+  page,
+}) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await button(page, 'Tirar').click();
+  await button(page, 'Tirar banheiro').click();
+  await expect(page.getByRole('alert').filter({ hasText: 'foi tirada' })).toBeVisible();
+  await expect(button(page, 'Tirar banheiro')).toHaveCount(0);
+  await button(page, 'Desfazer').click();
+  await expect(button(page, 'Tirar banheiro')).toBeVisible();
+
+  // núcleo pede um segundo toque
+  await button(page, 'Tirar quero').click();
+  await expect(button(page, 'Tirar quero')).toBeVisible();
+  await button(page, 'Tirar quero').click();
+  await expect(button(page, 'Tirar quero')).toHaveCount(0);
+  await page.getByRole('button', { name: /Trazer de volta as originais/ }).click();
+  await expect(button(page, 'Tirar quero')).toBeVisible();
+
+  // pasta com figuras não sai
+  await button(page, 'Tirar comidas').click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Esvazie a pasta' })).toBeVisible();
+});
+
+test('leva uma figura de uma prancha para outra', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await button(page, 'Mover').click();
+  await button(page, 'Mover dormir').click();
+  await tab(page, 'Comidas').click();
+  await expect(page.getByRole('status')).toContainText('Movendo “dormir”');
+  await button(page, 'Espaço vazio 17').click();
+  await expect(button(page, 'Mover dormir')).toBeVisible();
+  await tab(page, 'Início').click();
+  await expect(button(page, 'Mover dormir')).toHaveCount(0);
+
+  // palavra do núcleo não muda de prancha
+  await button(page, 'Mover quero').click();
+  await tab(page, 'Comidas').click();
+  await button(page, 'Espaço vazio 18').click();
+  await expect(page.getByRole('alert').filter({ hasText: 'núcleo' })).toBeVisible();
+});
+
 test('primeiro acesso escolhe quantas figuras aparecem', async ({ browser }) => {
   const page = await (await browser.newContext({ baseURL: 'http://localhost:4273' })).newPage();
   await recordSpeech(page, false);
@@ -114,8 +165,9 @@ test('frase grande, rotina, apoios e atividades abrem e voltam', async ({ page }
     await button(page, 'Voltar para a prancha').click();
   }
 
-  await openAdult(page);
-  await menu(page, 'Atividades');
+  // os jogos abrem pelo menu da criança, não pela área do adulto
+  await button(page, 'Atividades').click();
+  await page.getByRole('button', { name: /brincar/i }).click();
   for (const name of [/cadê/i, /iguais/i, /canta comigo/i]) {
     await page.getByRole('button', { name }).click();
     await button(page, 'Voltar para as atividades').click();
@@ -153,4 +205,48 @@ test('código e área do adulto cabem em qualquer largura', async ({ page }) => 
       expect(await outside(), `${name} em ${width}`).toEqual([]);
     }
   }
+});
+
+test('as telas da criança cabem no celular, em pé e deitado', async ({ page }) => {
+  const problems: string[] = [];
+  const check = async (name: string, size: string) => {
+    const found = await page.evaluate(() => {
+      const out = new Set<string>();
+      for (const el of document.querySelectorAll('.child button, .child img, .child h1')) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0) continue;
+        if (r.right > innerWidth + 1 || r.left < -1) out.add('fora da tela');
+        // as áreas do corpo em "Onde dói?" são desenho; o resto é alvo de toque
+        if (el.tagName === 'BUTTON' && !el.closest('.body-map') && (r.width < 44 || r.height < 44))
+          out.add(`botão ${Math.round(r.width)}×${Math.round(r.height)}`);
+      }
+      return [...out];
+    });
+    if (found.length) problems.push(`${name} ${size}: ${found.join(', ')}`);
+  };
+  for (const [width, height] of [
+    [360, 800],
+    [360, 640],
+    [800, 360],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const item of [
+      /meu dia/i,
+      /primeiro e depois/i,
+      /temporizador/i,
+      /como estou/i,
+      /onde dói/i,
+      /brincar/i,
+    ]) {
+      await page.goto('/');
+      await button(page, 'Atividades').click();
+      if (item === undefined) await check('menu', `${width}×${height}`);
+      await page.getByRole('button', { name: item }).click();
+      await check(String(item), `${width}×${height}`);
+    }
+    await page.goto('/');
+    await button(page, 'Atividades').click();
+    await check('menu', `${width}×${height}`);
+  }
+  expect(problems).toEqual([]);
 });

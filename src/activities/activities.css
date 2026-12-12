@@ -17,6 +17,40 @@
   font-weight: 400;
   color: var(--mute);
 }
+/* celular em pé: os três cartões viram faixas, para caberem sem rolar */
+@media (max-width: 520px) and (orientation: portrait) {
+  .activities .line {
+    width: 100%;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .menu {
+    width: 100%;
+    height: clamp(96px, calc((100vh - 150px) / 3 - 14px), 220px);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    column-gap: 16px;
+    padding: 0 20px;
+    text-align: left;
+    font-size: clamp(22px, calc(44 * var(--u)), 30px);
+  }
+  .menu img {
+    grid-row: 1 / span 2;
+    width: auto;
+    height: 80%;
+    max-height: 150px;
+    aspect-ratio: 1;
+  }
+  .menu span {
+    align-self: end;
+  }
+  .menu small {
+    align-self: start;
+    font-size: 16px;
+  }
+}
 .question {
   min-height: calc(170 * var(--u));
   padding-left: 24px;

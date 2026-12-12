@@ -4,7 +4,12 @@ import { decodeBackup, encodeBackup } from '../../src/data/backup';
 import {
   canRemove,
   defaultLibrary,
+  missingOriginals,
+  moveBlocker,
+  moveButton,
   parseLibrary,
+  removeBlocker,
+  restoreOriginals,
   removeButton,
   saveButton,
   sharedIds,
@@ -54,12 +59,94 @@ describe('edição da prancha', () => {
     expect(removeButton(renamed, 'custom-1').buttons['custom-1']).toBeUndefined();
   });
 
-  it('não ocupa espaço já usado nem tira núcleo e pastas', () => {
+  it('não ocupa espaço já usado', () => {
     const button = { id: 'x', label: 'x', symbol: 'curio', wordClass: 'noun' } as const;
     const base = library();
     expect(saveButton(base, button, 'inicio', 0)).toBe(base);
-    expect(canRemove(base, 'quero')).toBe(false);
+  });
+
+  it('tira qualquer figura, menos pasta que ainda tem figuras', () => {
+    const base = library();
+    expect(canRemove(base, 'agua')).toBe(true);
+    expect(canRemove(base, 'quero')).toBe(true);
     expect(canRemove(base, 'pasta-comidas')).toBe(false);
+    expect(removeBlocker(base, 'pasta-comidas')).toMatch(/Esvazie a pasta/);
+    expect(removeButton(base, 'pasta-comidas')).toBe(base);
+  });
+
+  it('tirar uma palavra do núcleo tira de todas as pranchas', () => {
+    const after = removeButton(library(), 'quero');
+    expect(after.buttons.quero).toBeUndefined();
+    for (const board of Object.values(after.boards))
+      expect(board.cells.flat()).not.toContain('quero');
+  });
+
+  it('uma pasta esvaziada pode ser tirada e leva a prancha junto', () => {
+    let lib = library();
+    for (const id of lib.boards.comidas.cells.flat()) {
+      if (id && !sharedIds(lib).has(id)) lib = removeButton(lib, id);
+    }
+    for (const id of sharedIds(lib)) lib = removeButton(lib, id);
+    expect(canRemove(lib, 'pasta-comidas')).toBe(true);
+    const after = removeButton(lib, 'pasta-comidas');
+    expect(after.boards.comidas).toBeUndefined();
+    expect(parseLibrary(after)).not.toBeNull();
+  });
+
+  it('traz de volta as figuras originais, cada uma no seu lugar', () => {
+    const base = library();
+    const gone = removeButton(removeButton(base, 'quero'), 'agua');
+    expect(missingOriginals(gone).sort()).toEqual(['agua', 'quero']);
+    const back = restoreOriginals(gone);
+    expect(missingOriginals(back)).toEqual([]);
+    expect(back.boards).toEqual(base.boards);
+    expect(parseLibrary(back)).not.toBeNull();
+  });
+
+  it('restaurar usa um espaço vazio quando o lugar de antes foi tomado', () => {
+    const gone = removeButton(library(), 'agua');
+    const slot = position(library(), 'comidas', 'agua');
+    const taken = saveButton(
+      gone,
+      { id: 'custom-1', label: 'pipoca', symbol: 'curio', wordClass: 'noun' },
+      'comidas',
+      slot,
+    );
+    const back = restoreOriginals(taken);
+    expect(position(back, 'comidas', 'agua')).toBeGreaterThanOrEqual(0);
+    expect(position(back, 'comidas', 'agua')).not.toBe(slot);
+    expect(position(back, 'comidas', 'custom-1')).toBe(slot);
+  });
+
+  it('move uma figura para outra prancha, trocando com quem estava lá', () => {
+    let lib = removeButton(library(), 'agua');
+    const slot = position(library(), 'comidas', 'agua');
+    // 'brinquedos' tem lugar vazio? usa a posição de 'agua' em comidas, agora livre
+    const from = { boardId: 'inicio', index: position(lib, 'inicio', 'dormir') };
+    const to = { boardId: 'comidas', index: slot };
+    expect(moveBlocker(lib, from, to)).toBeNull();
+    lib = moveButton(lib, from, to);
+    expect(position(lib, 'comidas', 'dormir')).toBe(slot);
+    expect(position(lib, 'inicio', 'dormir')).toBe(-1);
+    expect(parseLibrary(lib)).not.toBeNull();
+  });
+
+  it('núcleo não muda de prancha, mas muda de lugar dentro dela', () => {
+    const lib = library();
+    const from = { boardId: 'inicio', index: position(lib, 'inicio', 'quero') };
+    const to = { boardId: 'comidas', index: position(lib, 'comidas', 'agua') };
+    expect(moveBlocker(lib, from, to)).toMatch(/núcleo/);
+    expect(moveButton(lib, from, to)).toBe(lib);
+    expect(moveBlocker(lib, from, { boardId: 'inicio', index: 5 })).toBeNull();
+  });
+
+  it('não coloca o núcleo de outra prancha em troca nem uma pasta dentro dela mesma', () => {
+    const lib = library();
+    const folder = { boardId: 'inicio', index: position(lib, 'inicio', 'pasta-comidas') };
+    expect(moveBlocker(lib, folder, { boardId: 'comidas', index: 16 })).toMatch(/dentro dela/);
+    const word = { boardId: 'comidas', index: position(lib, 'comidas', 'agua') };
+    const core = { boardId: 'inicio', index: position(lib, 'inicio', 'quero') };
+    expect(moveBlocker(lib, word, core)).toMatch(/núcleo/);
   });
 
   it('recusa dados estranhos', () => {

@@ -241,7 +241,6 @@ export function App() {
         onChildMode={toBoard}
         onPage={(next) => {
           setMessage('');
-          if (next === 'activities') return go('activities');
           setPage(next);
           go('adult');
         }}

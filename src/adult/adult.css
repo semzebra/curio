@@ -601,3 +601,16 @@ button:disabled {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.moving-bar {
+  margin: 0;
+  padding: 12px 16px;
+  border: 2px solid var(--chestnut);
+  border-radius: 16px;
+  background: #f4e4df;
+  font-weight: 700;
+}
+.moving-bar .link {
+  min-height: 0;
+  font-weight: 400;
+}

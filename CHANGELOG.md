@@ -13,8 +13,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Aviso de navegador antigo, em vez de tela em branco.
 - Como instalar no Android e no iPhone, e como fixar a tela (Acesso Guiado no iPhone) com o celular em uso.
 
+- Editor de pranchas: mover uma figura para outra prancha (troque de aba com a figura escolhida), tirar qualquer figura (núcleo e pastas pedem um segundo toque; pasta só sai vazia) e trazer de volta as figuras originais.
+
 ### Mudado
 
+- As telas da criança fora da prancha (menu de Atividades, Meu dia, Primeiro e depois, Temporizador, Como estou, Onde dói, jogos e frase grande) passam a ter tamanho mínimo legível e cabem no celular; o botão do adulto vira só o cadeado em telas estreitas.
+- As pastas têm desenho próprio, com a aba encaixada no contorno e fundo azulado, para não se confundirem com as palavras.
+- A área do adulto não tem mais o item Atividades, que levava para fora dela; os jogos abrem pelo botão Atividades da prancha.
 - O app abre em Chrome 87+ e Safari 14+ (antes, só nos mais novos).
 - Os textos dizem “aparelho” em vez de “tablet”.
 
