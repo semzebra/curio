@@ -250,3 +250,36 @@ test('as telas da criança cabem no celular, em pé e deitado', async ({ page })
   }
   expect(problems).toEqual([]);
 });
+
+test('como estou: sentimento, ajudas, outra coisa e edição pela família', async ({ page }) => {
+  // os nomes dos cartões seguem as letras maiúsculas escolhidas nos ajustes
+  const card = (name: string) => page.getByRole('button', { name: new RegExp(`^${name}$`, 'i') });
+  await button(page, 'Atividades').click();
+  await page.getByRole('button', { name: /como estou/i }).click();
+
+  await card('bravo').click();
+  await expect(page.getByRole('heading', { name: /o que ajuda/i })).toBeVisible();
+  await expect(card('parar')).toBeVisible();
+  await card('quero outra coisa').click();
+  await card('água').click();
+  expect(await spoken(page)).toEqual(['estou bravo', 'quero água']);
+
+  // a família troca as ajudas de "bravo" e o que vale para todos
+  await card('escolher outro sentimento').click();
+  await button(page, 'Voltar para a prancha').click();
+  await openAdult(page);
+  await menu(page, 'Rotina');
+  await page
+    .getByRole('group', { name: 'Sentimento' })
+    .getByRole('button', { name: 'bravo' })
+    .click();
+  await button(page, 'Tirar parar').click();
+  await expect(button(page, 'Tirar parar')).toHaveCount(0);
+  await button(page, 'Voltar à criança').click();
+
+  await button(page, 'Atividades').click();
+  await page.getByRole('button', { name: /como estou/i }).click();
+  await card('bravo').click();
+  await expect(card('parar')).toHaveCount(0);
+  await expect(card('respirar')).toBeVisible();
+});

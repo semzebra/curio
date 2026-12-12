@@ -19,6 +19,7 @@ const ROUTINE: [string, string][] = [
   ['banho', 'banho'],
   ['lanche', 'lanche'],
   ['respirar', 'respirar'],
+  ['fone', 'fone'],
   ['cantinho', 'cantinho'],
   ['ir', 'ir'],
 ];
