@@ -285,13 +285,45 @@ button:disabled {
 .title-row h1 {
   margin-right: auto;
 }
+.title-row .title-actions button {
+  flex: 1 1 auto;
+}
 .tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.tabs .gap {
-  flex: 1;
+/* grupos do editor: cada um com seu título, para ninguém confundir prancha com ação */
+.tab-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tab-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.title-actions {
+  display: flex;
+  gap: 10px;
+}
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+}
+.modes button {
+  min-height: 52px;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.modes button[aria-pressed='true'] {
+  border-color: var(--chestnut);
+  background: #f4e4df;
+  font-weight: 700;
 }
 .tabs button {
   min-height: 48px;

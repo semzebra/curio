@@ -283,3 +283,26 @@ test('como estou: sentimento, ajudas, outra coisa e edição pela família', asy
   await expect(card('parar')).toHaveCount(0);
   await expect(card('respirar')).toBeVisible();
 });
+
+test('imprimir: uma folha A4 por prancha, e o PDF tem uma página para cada', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Imprimir');
+  const pages = async () => {
+    const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+    return (pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+  };
+  await expect(page.getByRole('region', { name: /Folha:/ })).toHaveCount(4);
+  expect(await pages()).toBe(4);
+
+  // escolher só duas pranchas
+  await page.getByRole('checkbox', { name: 'Pasta Brinquedos' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Pasta Sentir' }).uncheck();
+  await expect(page.getByRole('region', { name: /Folha:/ })).toHaveCount(2);
+  expect(await pages()).toBe(2);
+
+  // figura escondida só aparece se o adulto pedir
+  const home = page.getByRole('region', { name: 'Folha: Prancha inicial' });
+  const before = await home.locator('.cell').count();
+  await page.getByRole('checkbox', { name: 'Incluir as figuras escondidas' }).check();
+  expect(await home.locator('.cell').count()).toBeGreaterThan(before);
+});

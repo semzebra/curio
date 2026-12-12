@@ -8,6 +8,7 @@ import { BoardEditor } from '../adult/BoardEditor';
 import { FigureEditor } from '../adult/FigureEditor';
 import { Gate } from '../adult/Gate';
 import { Home, type Shortcut } from '../adult/Home';
+import { PrintPage } from '../adult/PrintPage';
 import { ProgressPage } from '../adult/ProgressPage';
 import { RoutinePage } from '../adult/RoutinePage';
 import { SettingsScreen } from '../adult/SettingsScreen';
@@ -290,6 +291,8 @@ export function App() {
             onCalm={changeCalm}
             onOpen={go}
           />
+        ) : page === 'print' ? (
+          <PrintPage />
         ) : page === 'progress' ? (
           <ProgressPage />
         ) : (

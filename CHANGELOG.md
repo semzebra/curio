@@ -17,6 +17,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 - Como estou: os sentimentos vêm da pasta Sentir da prancha (feliz, triste, bravo, com medo, cansado e barulho), cada um com 4 a 5 ajudas próprias, e o botão “quero outra coisa” traz pedidos para qualquer sentimento (água, banheiro, comer, ajuda, mamãe, papai). A família edita tudo em Rotina → Como estou, e a cópia de segurança leva junto.
 
+- Imprimir pranchas: uma folha A4 deitada por prancha, com as figuras nas mesmas posições da tela, para imprimir ou salvar em PDF direto do app (área do adulto → Imprimir). Funciona sem internet.
+
 ### Mudado
 
 - As telas da criança fora da prancha (menu de Atividades, Meu dia, Primeiro e depois, Temporizador, Como estou, Onde dói, jogos e frase grande) passam a ter tamanho mínimo legível e cabem no celular; o botão do adulto vira só o cadeado em telas estreitas.
