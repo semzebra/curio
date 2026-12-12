@@ -3,8 +3,14 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: 2vh;
-  padding: max(14px, env(safe-area-inset-top)) 20px 20px;
+  /* tudo cresce e encolhe com a tela: nada aqui depende de um tipo de aparelho */
+  --gap: clamp(8px, 1.4vmin, 14px);
+  --radius: clamp(16px, 2.4vmin, 24px);
+  --edge-width: clamp(3px, 0.5vmin, 4px);
+  gap: var(--gap);
+  padding: max(10px, env(safe-area-inset-top))
+    max(clamp(12px, 2vw, 20px), env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+    max(clamp(12px, 2vw, 20px), env(safe-area-inset-left));
   background: var(--bg);
   /* sem rolagem, zoom, seleção de texto ou menu ao segurar */
   touch-action: none;
@@ -31,41 +37,50 @@
 }
 .bar {
   display: flex;
-  gap: 14px;
-  height: clamp(96px, 17vh, 150px);
+  gap: var(--gap);
+  height: clamp(64px, 17vh, 150px);
   flex: none;
 }
 .control {
   flex: none;
-  width: clamp(80px, 9vw, 128px);
+  width: clamp(64px, 9vw, 128px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius);
   background: #fff;
   box-shadow: 0 3px 0 rgb(34 31 41 / 16%);
-  padding: 8px;
+  padding: 6px;
 }
 .control img {
   width: 70%;
   max-height: 70%;
 }
 .control svg {
-  width: 52px;
-  height: 52px;
+  width: clamp(34px, 5vmin, 52px);
+  height: clamp(34px, 5vmin, 52px);
+}
+/* os nomes dos botões aparecem quando há largura para eles */
+.control span {
+  display: none;
+}
+@media (min-width: 1000px) and (min-height: 560px) {
+  .control span {
+    display: inline;
+  }
 }
 .control:active {
   transform: scale(0.96);
 }
 .control.speak {
-  width: clamp(104px, 12vw, 168px);
+  width: clamp(64px, 12vw, 168px);
   background: var(--chestnut);
   box-shadow: 0 4px 0 #6f2c18;
   color: #fff;
   font-weight: 700;
-  font-size: 22px;
+  font-size: clamp(16px, 2vw, 22px);
 }
 .sentence {
   flex: 1;
@@ -79,10 +94,10 @@
   overflow: hidden;
   background: #fff;
   border: 3px solid var(--line);
-  border-radius: 24px;
+  border-radius: var(--radius);
 }
 .sentence li {
-  flex: 0 1 116px;
+  flex: 0 1 clamp(76px, 12vw, 116px);
   min-width: 0;
   height: 100%;
   display: flex;
@@ -97,7 +112,7 @@
   object-fit: contain;
 }
 .sentence span {
-  font-size: 15px;
+  font-size: clamp(12px, 1.4vw, 15px);
   font-weight: 700;
   line-height: 1.15;
   text-align: center;
@@ -144,23 +159,13 @@
   border-radius: 24px;
   background: transparent;
 }
-.board-screen[data-layout='portrait'] .grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(5, minmax(0, 1fr));
-}
-.board-screen[data-layout='portrait'] .bar {
-  height: 136px;
-}
-.board-screen[data-layout='portrait'] .cell span {
-  font-size: clamp(14px, 2.9vw, 23px);
-}
 .grid {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(var(--columns, 6), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr));
+  gap: var(--gap);
 }
 .cell {
   --fill: #fff;
@@ -172,10 +177,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 8px 4px;
-  border: 4px solid var(--edge);
-  border-radius: 24px;
+  gap: 2px;
+  padding: clamp(4px, 0.8vmin, 8px) 2px;
+  border: var(--edge-width) solid var(--edge);
+  border-radius: var(--radius);
   background: var(--fill);
   box-shadow: 0 4px 0 rgb(34 31 41 / 14%);
 }
@@ -187,9 +192,12 @@
   object-fit: contain;
 }
 .cell span {
-  font-size: clamp(14px, 1.7vw, 22px);
+  /* o texto acompanha o tamanho da figura, que o formato estima em --cell */
+  font-size: clamp(12px, calc(var(--cell, 150px) * 0.13), 22px);
   font-weight: 700;
   line-height: 1.1;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   text-align: center;
 }
 .cell[data-class='person'] {
@@ -288,9 +296,9 @@
   background: var(--fill);
 }
 .control.menu-button {
-  width: clamp(92px, 11.7vw, 150px);
+  width: clamp(64px, 11.7vw, 150px);
   gap: 2px;
-  border: 4px solid var(--ink);
+  border: var(--edge-width) solid var(--ink);
   font-size: clamp(11px, 1.45vw, 19px);
   font-weight: 700;
 }
@@ -304,117 +312,28 @@
   animation: hold var(--hold) linear forwards;
 }
 
-/* celular em pé: frase no alto, figuras no meio, controles embaixo, onde o polegar alcança */
-.board-screen[data-layout='phone-portrait'] {
+/* sem largura para uma barra só: frase no alto, figuras no meio e controles embaixo, onde o polegar alcança */
+.board-screen[data-stacked='true'] {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: 76px minmax(0, 1fr) 68px;
-  gap: 10px;
-  padding: max(10px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
+  grid-template-rows: clamp(64px, 10vh, 96px) minmax(0, 1fr) clamp(56px, 8.5vh, 76px);
 }
-.board-screen[data-layout='phone-portrait'] .bar {
+.board-screen[data-stacked='true'] .bar {
   display: contents;
 }
-.board-screen[data-layout='phone-portrait'] .sentence-box {
+.board-screen[data-stacked='true'] .sentence-box {
   grid-column: 1 / -1;
   grid-row: 1;
 }
-.board-screen[data-layout='phone-portrait'] .grid {
+.board-screen[data-stacked='true'] .grid {
   grid-column: 1 / -1;
   grid-row: 2;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(6, minmax(0, 1fr));
-  gap: 10px;
 }
-.board-screen[data-layout='phone-portrait'] .control {
+.board-screen[data-stacked='true'] .control {
   grid-row: 3;
   width: auto;
   min-width: 0;
-  border-radius: 20px;
 }
-.board-screen[data-layout='phone-portrait'] .control.speak {
-  grid-column: -3 / -1;
-  width: auto;
-  flex-direction: row;
-  gap: 8px;
-}
-.board-screen[data-layout='phone-portrait'] .control.menu-button {
-  width: auto;
-  border-width: 3px;
-}
-.board-screen[data-layout='phone-portrait'] .control.menu-button span {
-  display: none;
-}
-.board-screen[data-layout='phone-portrait'] .control.menu-button img {
-  width: auto;
-  height: 100%;
-  flex: none;
-}
-.board-screen[data-layout='phone-portrait'] .control svg {
-  width: 40px;
-  height: 40px;
-}
-.board-screen[data-layout='phone-portrait'] .sentence li {
-  flex-basis: 76px;
-}
-.board-screen[data-layout='phone-portrait'] .sentence span {
-  font-size: 12px;
-}
-.board-screen[data-layout='phone-portrait'] .cell {
-  border-width: 3px;
-  border-radius: 18px;
-  padding: 6px 2px;
-}
-.board-screen[data-layout='phone-portrait'] .cell span {
-  font-size: 13px;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-/* celular deitado: a altura é pouca; a barra encolhe e os controles ficam só com o ícone */
-.board-screen[data-layout='phone-landscape'] {
-  gap: 8px;
-  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-    max(22px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-}
-.board-screen[data-layout='phone-landscape'] .bar {
-  height: 68px;
-  gap: 8px;
-}
-.board-screen[data-layout='phone-landscape'] .control,
-.board-screen[data-layout='phone-landscape'] .control.menu-button,
-.board-screen[data-layout='phone-landscape'] .control.speak {
-  width: 68px;
-  border-radius: 18px;
-  padding: 6px;
-}
-.board-screen[data-layout='phone-landscape'] .control.menu-button {
-  border-width: 3px;
-}
-.board-screen[data-layout='phone-landscape'] .control.menu-button span,
-.board-screen[data-layout='phone-landscape'] .control.speak span {
-  display: none;
-}
-.board-screen[data-layout='phone-landscape'] .control svg {
-  width: 36px;
-  height: 36px;
-}
-.board-screen[data-layout='phone-landscape'] .sentence li {
-  flex-basis: 84px;
-}
-.board-screen[data-layout='phone-landscape'] .sentence span {
-  font-size: 12px;
-}
-.board-screen[data-layout='phone-landscape'] .grid {
-  gap: 8px;
-}
-.board-screen[data-layout='phone-landscape'] .cell {
-  border-width: 3px;
-  border-radius: 16px;
-  padding: 4px 2px;
-  gap: 2px;
-}
-.board-screen[data-layout='phone-landscape'] .cell span {
-  font-size: 13px;
-  overflow-wrap: anywhere;
+.board-screen[data-stacked='true'] .control.speak {
+  grid-column: -2 / -1;
 }

@@ -119,6 +119,12 @@ test('cabe na tela sem rolar, em celulares, tablets menores e em pé', async ({ 
     [640, 360],
     [800, 360],
     [915, 412],
+    // tamanhos de transição: janela dividida, dobrável, notebook, quadrado
+    [1366, 768],
+    [700, 700],
+    [540, 720],
+    [480, 800],
+    [568, 320],
   ]) {
     await page.setViewportSize({ width, height });
     await expect(page.locator('.grid .cell')).toHaveCount(18);
@@ -151,4 +157,34 @@ test('cabe na tela sem rolar, em celulares, tablets menores e em pé', async ({ 
     );
     expect(tooSmall, `${width}x${height} pequenos`).toEqual([]);
   }
+});
+
+test('a prancha se adapta a qualquer medida realista, sem faixas de tamanho', async ({ page }) => {
+  await openSettings(page);
+  await page.getByLabel('Todas: 18 figuras').check();
+  await button(page, 'Voltar à criança').click();
+  const problems: string[] = [];
+  for (const width of [320, 360, 400, 480, 560, 600, 700, 800, 900, 1024, 1280, 1600]) {
+    for (const height of [320, 360, 480, 560, 640, 800, 1000, 1280]) {
+      // janelas minúsculas nos dois sentidos não existem em aparelhos de verdade
+      if (width < 560 && height < 560) continue;
+      await page.setViewportSize({ width, height });
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      );
+      const found = await page.evaluate(() => {
+        const out = new Set<string>();
+        for (const el of document.querySelectorAll('.grid .cell, .bar button, .cell span')) {
+          const r = el.getBoundingClientRect();
+          if (r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.add('fora da tela');
+          if (el.scrollWidth > el.clientWidth + 1) out.add('texto cortado');
+          if (el.matches('.cell, .bar button') && (r.width < 56 || r.height < 56))
+            out.add(`${Math.round(r.width)}×${Math.round(r.height)} px`);
+        }
+        return [...out];
+      });
+      if (found.length) problems.push(`${width}×${height}: ${found.join(', ')}`);
+    }
+  }
+  expect(problems).toEqual([]);
 });

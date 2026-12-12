@@ -17,8 +17,20 @@
 }
 .keys {
   display: grid;
-  grid-template-columns: repeat(5, 88px);
+  grid-template-columns: repeat(5, minmax(0, 88px));
   gap: 12px;
+}
+/* celular em pé: 3 colunas, com o zero no meio da última linha */
+@media (max-width: 599px) {
+  .keys {
+    grid-template-columns: repeat(3, minmax(0, 88px));
+  }
+  .keys button {
+    height: 60px;
+  }
+  .keys button:last-child {
+    grid-column: 2;
+  }
 }
 .keys button {
   height: 68px;
@@ -68,17 +80,20 @@
 }
 .settings input[type='radio'],
 .settings input[type='checkbox'] {
-  width: 24px;
-  height: 24px;
+  flex: none;
+  width: 26px;
+  height: 26px;
 }
 .settings fieldset {
   margin: 0;
   padding: 0;
   border: 0;
 }
-.settings select,
+.settings select {
+  min-height: 52px;
+}
 .settings input[type='range'] {
-  min-height: 48px;
+  min-height: 36px;
 }
 .row {
   display: flex;
@@ -116,7 +131,7 @@
   background: var(--bg);
 }
 .adult nav {
-  width: 230px;
+  width: clamp(150px, 22vw, 230px);
   flex: none;
   display: flex;
   flex-direction: column;
@@ -165,7 +180,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 28px 32px;
+  padding: clamp(16px, 3vw, 28px) clamp(14px, 3.4vw, 32px);
 }
 .content > * {
   flex: none;
@@ -178,7 +193,7 @@
   margin: 0;
 }
 .content h1 {
-  font-size: 30px;
+  font-size: clamp(24px, 3vw, 30px);
 }
 .content h2 {
   font-size: 22px;
@@ -202,17 +217,12 @@
 }
 .shortcuts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
 }
 .shortcuts .panel {
   flex-direction: row;
   align-items: center;
   text-align: left;
-}
-.shortcuts img {
-  width: 84px;
-  height: 84px;
 }
 .shortcuts span {
   display: flex;
@@ -227,7 +237,6 @@
 }
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 16px;
 }
 .tip {
@@ -363,10 +372,6 @@ button:disabled {
 }
 .field input:not([type='file']) {
   height: 56px;
-  padding: 0 16px;
-  border: 2px solid #8a8f9b;
-  border-radius: 12px;
-  font: inherit;
   font-size: 22px;
   font-weight: 400;
   color: var(--ink);
@@ -432,10 +437,6 @@ button:disabled {
 }
 .dialog input[type='search'] {
   min-height: 52px;
-  padding: 0 14px;
-  border: 2px solid #8a8f9b;
-  border-radius: 12px;
-  font: inherit;
 }
 .choices-grid {
   display: grid;
@@ -524,14 +525,6 @@ button:disabled {
   border-radius: 8px;
   background: var(--chestnut);
 }
-@media (max-width: 899px) {
-  .adult nav {
-    width: 170px;
-  }
-  .editor-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 .editor-bar {
   display: flex;
   flex-wrap: wrap;
@@ -549,4 +542,62 @@ button:disabled {
 }
 .figure-editor .side .notice:empty {
   display: block;
+}
+
+/* sem largura para o menu ao lado: ele vira uma faixa no alto, com rolagem para o lado */
+@media (max-width: 640px) {
+  .adult {
+    flex-direction: column;
+  }
+  .adult nav {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 2px solid var(--line);
+  }
+  .brand {
+    display: none;
+  }
+  .adult nav button:not(.primary) {
+    flex: none;
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 17px;
+  }
+  .adult nav .primary {
+    order: -1;
+    margin: 0 8px 0 0;
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+}
+
+/* o resto se adapta sem faixas: grades que quebram sozinhas, imagens e títulos que encolhem */
+.shortcuts {
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+}
+.shortcuts img {
+  width: clamp(60px, 8vw, 84px);
+  height: clamp(60px, 8vw, 84px);
+}
+.columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+}
+.content header {
+  flex-wrap: wrap;
+}
+.title-row {
+  flex-wrap: wrap;
+}
+/* a prancha do editor tem 6 colunas, como a tela larga; abaixo disso, 3 */
+@media (max-width: 820px) {
+  .editor-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

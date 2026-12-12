@@ -7,35 +7,29 @@ import { createTapFilter } from '../input/tapFilter';
 import { usePress } from '../input/usePress';
 import { useChild } from '../ui/context';
 import { Cell } from './Cell';
+import { chooseShape } from './shape';
 import './board.css';
 
 const MAX_WORDS = 6;
 const LOCK_HOLD_MS = 2000;
 const MENU_HOLD_MS = 1000;
-/** ordem das 18 posições na tela em pé: 4 colunas, núcleo no alto (mockup 6) */
-const PORTRAIT = [0, 1, 2, 3, 6, 7, 8, 9, 12, 13, 14, 15, 4, 10, 16, null, 5, 11, 17];
-
-/** 3 colunas no celular em pé: cada coluna da tela deitada vira uma faixa de 3 figuras */
-const PHONE = [0, 1, 2, 6, 7, 8, 12, 13, 14, 3, 9, 15, 4, 10, 16, 5, 11, 17];
-
-type Layout = 'wide' | 'portrait' | 'phone-portrait' | 'phone-landscape';
-const QUERIES = {
-  portrait: '(orientation: portrait)',
-  phonePortrait: '(orientation: portrait) and (max-width: 599px)',
-  phoneLandscape: '(orientation: landscape) and (max-height: 499px)',
+const readShape = () => chooseShape(window.innerWidth, window.innerHeight);
+let lastShape = readShape();
+/** Troca de formato só quando a medida muda; mantém a mesma referência entre leituras. */
+const currentShape = () => {
+  const next = readShape();
+  const same =
+    next.columns === lastShape.columns &&
+    next.stacked === lastShape.stacked &&
+    Math.round(next.cell) === Math.round(lastShape.cell);
+  if (!same) lastShape = next;
+  return lastShape;
 };
-const readLayout = (): Layout => {
-  const matches = (query: string) => window.matchMedia(query).matches;
-  if (matches(QUERIES.phonePortrait)) return 'phone-portrait';
-  if (matches(QUERIES.phoneLandscape)) return 'phone-landscape';
-  return matches(QUERIES.portrait) ? 'portrait' : 'wide';
-};
-const useLayout = () =>
+const useShape = () =>
   useSyncExternalStore((onChange) => {
-    const queries = Object.values(QUERIES).map((query) => window.matchMedia(query));
-    queries.forEach((query) => query.addEventListener('change', onChange));
-    return () => queries.forEach((query) => query.removeEventListener('change', onChange));
-  }, readLayout);
+    window.addEventListener('resize', onChange);
+    return () => window.removeEventListener('resize', onChange);
+  }, currentShape);
 
 /** A frase guarda ids: uma figura editada aparece atualizada. */
 export type Sentence = string[];
@@ -53,7 +47,7 @@ export function BoardScreen({ sentence, onSentence, onAdult, onMenu, onFullSente
   const [boardId, setBoardId] = useState(library.home);
   const [selected, setSelected] = useState<string>();
   const filter = useRef(createTapFilter());
-  const layout = useLayout();
+  const shape = useShape();
   const { uppercase, holdMs, repeatMs, menuButton } = settings;
   const words = sentence.flatMap((id) => library.buttons[id] ?? []);
 
@@ -93,11 +87,20 @@ export function BoardScreen({ sentence, onSentence, onAdult, onMenu, onFullSente
   const lock = usePress(onAdult, LOCK_HOLD_MS);
 
   const cells = visibleCells(library, boardId);
-  const order = layout === 'phone-portrait' ? PHONE : layout === 'portrait' ? PORTRAIT : undefined;
-  const ordered = order ? order.map((i) => (i === null ? null : cells[i])) : cells;
+  const ordered = shape.order.map((i) => (i === null ? null : cells[i]));
 
   return (
-    <div className="board-screen" data-layout={layout}>
+    <div
+      className="board-screen"
+      data-stacked={shape.stacked}
+      style={
+        {
+          '--columns': shape.columns,
+          '--rows': shape.rows,
+          '--cell': `${Math.round(shape.cell)}px`,
+        } as React.CSSProperties
+      }
+    >
       <div className="bar">
         <button type="button" className="control home" aria-label="Início" {...home.handlers}>
           <img src={symbolUrl('casa')} alt="" draggable={false} />

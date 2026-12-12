@@ -1,7 +1,9 @@
 import { symbolUrl } from '../app/symbols';
 import { weekWord } from '../data/content';
 import type { BackupDates } from '../data/db';
+import { useVoice } from '../speech/useVoice';
 import { useChild } from '../ui/context';
+import { VoiceHelp } from './VoiceHelp';
 import { needsBackup, formatDate } from './backupInfo';
 
 export type Shortcut = 'newFigure' | 'firstThen' | 'timer' | 'agenda' | 'calm' | 'pain';
@@ -25,13 +27,15 @@ type Props = {
 
 /** Mockup 18. */
 export function Home({ dates, onShortcut, onSaveBackup, onRestore, message }: Props) {
-  const { library, src } = useChild();
+  const { library, src, settings } = useChild();
+  const { status: voiceState } = useVoice(settings.voiceURI);
   const week = weekWord();
   const word = library.buttons[week.id];
 
   return (
     <>
       <h1>Olá! O que vamos preparar hoje?</h1>
+      <VoiceHelp status={voiceState} />
       <div className="shortcuts">
         {SHORTCUTS.map((s) => (
           <button key={s.id} type="button" className="panel" onClick={() => onShortcut(s.id)}>
@@ -58,7 +62,7 @@ export function Home({ dates, onShortcut, onSaveBackup, onRestore, message }: Pr
         )}
         <section className="panel">
           <h2>Cópia de segurança</h2>
-          <p>Suas figuras e vozes ficam só neste tablet. Guarde uma cópia em outro lugar.</p>
+          <p>Suas figuras e vozes ficam só neste aparelho. Guarde uma cópia em outro lugar.</p>
           <p className="muted">
             Última cópia: {dates.backupAt ? formatDate(dates.backupAt) : 'nenhuma ainda'}
           </p>

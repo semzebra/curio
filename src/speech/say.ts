@@ -1,6 +1,6 @@
 /**
  * Fala uma sequência de palavras usando a gravação da família quando existe e a
- * voz do tablet no resto. É a única função de fala que as telas usam.
+ * voz do aparelho no resto. É a única função de fala que as telas usam.
  */
 import { speak, speechSupported } from './speech';
 
@@ -17,7 +17,7 @@ export function stopSpeaking() {
   if (speechSupported()) window.speechSynthesis.cancel();
 }
 
-/** Junta palavras sem gravação para a voz do tablet dizer de uma vez. */
+/** Junta palavras sem gravação para a voz do aparelho dizer de uma vez. */
 export function groupUtterances(parts: Utterance[]): Utterance[] {
   return parts.reduce<Utterance[]>((groups, part) => {
     const last = groups.at(-1);
@@ -45,7 +45,7 @@ export function say(parts: Utterance[], options: Options = {}) {
     if (!part.audio) return synthesize();
     playing = new Audio(part.audio);
     playing.onended = then;
-    // gravação que não toca (formato de outro aparelho) vira voz do tablet
+    // gravação que não toca (formato de outro aparelho) vira voz do aparelho
     playing.play().catch(synthesize);
   }
   next(0);

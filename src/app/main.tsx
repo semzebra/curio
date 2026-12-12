@@ -8,12 +8,17 @@ import { registerServiceWorker } from '../pwa/status';
 import './theme.css';
 import { App } from './App';
 
-registerServiceWorker();
-// pede ao navegador para não apagar os dados quando faltar espaço
-void navigator.storage?.persist?.();
+// o aviso de navegador antigo (index.html) já foi mostrado: não tenta montar o app
+if (!(window as { curioNavegadorAntigo?: boolean }).curioNavegadorAntigo) start();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+function start() {
+  registerServiceWorker();
+  // pede ao navegador para não apagar os dados quando faltar espaço
+  void navigator.storage?.persist?.();
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}

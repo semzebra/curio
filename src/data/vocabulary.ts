@@ -14,7 +14,7 @@ export type BoardButton = {
   opens?: string;
   /** foto da família; substitui o desenho */
   image?: string;
-  /** gravação da família; substitui a voz do tablet */
+  /** gravação da família; substitui a voz do aparelho */
   audio?: string;
 };
 

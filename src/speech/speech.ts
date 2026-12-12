@@ -18,6 +18,15 @@ export function portugueseVoices<T extends VoiceInfo>(voices: readonly T[]): T[]
     .sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
 }
 
+export type VoiceStatus = 'none' | 'online-only' | 'ok';
+
+/** Sem voz, ou só com vozes que pedem internet (e calam no modo avião). */
+export function voiceStatus(voices: readonly VoiceInfo[]): VoiceStatus {
+  const portuguese = portugueseVoices(voices);
+  if (portuguese.length === 0) return 'none';
+  return portuguese.some((v) => v.localService) ? 'ok' : 'online-only';
+}
+
 export const speechSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
 /** As vozes chegam de forma assíncrona em vários navegadores. */

@@ -11,6 +11,27 @@
   </head>
   <body>
     <div id="root"></div>
+    <div id="antigo" hidden style="padding: 24px; font: 20px/1.4 sans-serif">
+      <h1>Curió precisa de um navegador mais novo</h1>
+      <p>
+        Atualize o Chrome na Play Store (ou o Safari, nos Ajustes do iPhone) e abra o Curió de novo.
+      </p>
+    </div>
+    <!-- script comum, sem módulo: roda até em navegador velho e avisa em vez de deixar a tela em branco -->
+    <script>
+      (function () {
+        var ok =
+          'indexedDB' in window &&
+          'serviceWorker' in navigator &&
+          typeof window.structuredClone === 'function' &&
+          typeof Array.prototype.at === 'function' &&
+          typeof Object.hasOwn === 'function';
+        if (ok) return;
+        document.getElementById('antigo').hidden = false;
+        document.getElementById('root').hidden = true;
+        window.curioNavegadorAntigo = true;
+      })();
+    </script>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

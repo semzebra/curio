@@ -44,7 +44,9 @@ header > .actions {
   gap: 12px;
 }
 button,
-select {
+select,
+input,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -156,4 +158,86 @@ input:focus-visible {
   padding: 12px;
   border-radius: 12px;
   border: 2px solid var(--line);
+}
+
+/* campos de formulário: redondos, grandes para o dedo e iguais em todas as telas */
+select,
+textarea,
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']) {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background-color: #fff;
+  color: var(--ink);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+textarea {
+  padding: 12px 16px;
+}
+select:hover,
+textarea:hover,
+input:hover:not([type='checkbox'], [type='radio'], [type='range'], [type='file']) {
+  border-color: #9aa0ad;
+}
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  border-color: #1d5fd0;
+  outline: 0;
+  box-shadow: 0 0 0 4px rgb(29 95 208 / 25%);
+}
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 48px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23221f29' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 18px;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--chestnut);
+}
+input[type='range'] {
+  --fill: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--chestnut) var(--fill), #dde1e7 var(--fill));
+}
+input[type='range']::-moz-range-track {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--chestnut) var(--fill), #dde1e7 var(--fill));
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 32px;
+  height: 32px;
+  margin-top: -10px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--chestnut);
+  box-shadow: 0 2px 6px rgb(34 31 41 / 35%);
+}
+input[type='range']::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--chestnut);
+  box-shadow: 0 2px 6px rgb(34 31 41 / 35%);
 }

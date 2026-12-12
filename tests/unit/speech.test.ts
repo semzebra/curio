@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildReport, medianDelay, type Attempt } from '../../src/speech/report';
-import { portugueseVoices } from '../../src/speech/speech';
+import { portugueseVoices, voiceStatus } from '../../src/speech/speech';
 
 const voice = (name: string, lang: string, localService: boolean) => ({
   name,
@@ -20,6 +20,14 @@ describe('portugueseVoices', () => {
       voice('outra', 'ptx', true),
     ]);
     expect(result.map((v) => v.name)).toEqual(['br-aparelho', 'br-internet', 'portugal']);
+  });
+});
+
+describe('voiceStatus', () => {
+  it('avisa quando falta voz ou quando ela só funciona com internet', () => {
+    expect(voiceStatus([voice('inglês', 'en-US', true)])).toBe('none');
+    expect(voiceStatus([voice('br-internet', 'pt-BR', false)])).toBe('online-only');
+    expect(voiceStatus([voice('br', 'pt-BR', false), voice('pt', 'pt-PT', true)])).toBe('ok');
   });
 });
 

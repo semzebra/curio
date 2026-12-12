@@ -9,6 +9,8 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
   // caminhos relativos: o app funciona em qualquer subpasta de uma hospedagem estática
   base: './',
+  // sintaxe aceita por Chrome 87+ e Safari 14+: celulares Android mais antigos ainda abrem
+  build: { target: ['chrome87', 'safari14', 'firefox78'] },
   plugins: [
     react(),
     VitePWA({

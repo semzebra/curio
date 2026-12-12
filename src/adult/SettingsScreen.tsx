@@ -1,9 +1,12 @@
 import { showAll, showStarter, type Library } from '../data/library';
 import { HOLD_OPTIONS, REPEAT_OPTIONS, type MenuButton, type Settings } from '../data/settings';
+import { isApple } from '../pwa/platform';
 import { useAppStatus } from '../pwa/status';
 import { say } from '../speech/say';
 import { useVoice } from '../speech/useVoice';
 import { useChild } from '../ui/context';
+import { Slider } from '../ui/Slider';
+import { VoiceHelp } from './VoiceHelp';
 
 type Props = {
   settings: Settings;
@@ -22,7 +25,7 @@ export function SettingsScreen({ settings, onChange, onCommit, onVoiceTest }: Pr
   const starter = showStarter(library).hidden.filter((id) => home.has(id));
   const atStart =
     hiddenHome.length === starter.length && starter.every((id) => hiddenHome.includes(id));
-  const { voices, voice } = useVoice(settings.voiceURI);
+  const { voices, voice, status: voiceState } = useVoice(settings.voiceURI);
   const status = useAppStatus();
 
   return (
@@ -87,11 +90,7 @@ export function SettingsScreen({ settings, onChange, onCommit, onVoiceTest }: Pr
 
       <section>
         <h2>Voz</h2>
-        {voices.length === 0 && (
-          <p className="warning" role="alert">
-            Nenhuma voz em português neste aparelho. A prancha funciona, mas sem som.
-          </p>
-        )}
+        <VoiceHelp status={voiceState} />
         <label>
           Voz
           <select
@@ -108,11 +107,10 @@ export function SettingsScreen({ settings, onChange, onCommit, onVoiceTest }: Pr
         </label>
         <label>
           Velocidade: {settings.rate.toFixed(1)}
-          <input
-            type="range"
-            min="0.5"
-            max="1.2"
-            step="0.1"
+          <Slider
+            min={0.5}
+            max={1.2}
+            step={0.1}
             value={settings.rate}
             onChange={(e) => onChange({ rate: Number(e.target.value) })}
           />
@@ -162,11 +160,22 @@ export function SettingsScreen({ settings, onChange, onCommit, onVoiceTest }: Pr
 
       <section>
         <h2>Manter a criança no Curió</h2>
-        <p>No Android, fixe a tela. Os nomes dos menus mudam um pouco entre aparelhos.</p>
+        <p>
+          Num celular, uma ligação ou uma notificação tira a criança do app. Fixe a tela e ligue o
+          “Não perturbe” antes de entregar o aparelho.
+        </p>
+        <h3>Android</h3>
+        <p>Os nomes dos menus mudam um pouco entre aparelhos.</p>
         <ol>
           <li>Abra Configurações e procure por “fixar tela” ou “fixar apps”.</li>
           <li>Ative a opção e, se houver, a de pedir o PIN para soltar.</li>
           <li>Abra o Curió, abra a lista de apps recentes, toque no ícone e escolha “Fixar”.</li>
+        </ol>
+        <h3>iPhone e iPad</h3>
+        <ol>
+          <li>Abra Ajustes, Acessibilidade, Acesso Guiado, e ligue o Acesso Guiado.</li>
+          <li>Defina um código para sair.</li>
+          <li>Com o Curió aberto, clique três vezes no botão lateral e toque em “Iniciar”.</li>
         </ol>
       </section>
 
@@ -183,10 +192,19 @@ export function SettingsScreen({ settings, onChange, onCommit, onVoiceTest }: Pr
           {status.offlineReady ? 'pronto para usar sem internet' : 'preparando uso sem internet'} ·{' '}
           {status.persisted ? 'dados protegidos' : 'dados ainda não protegidos'}
         </p>
+        {!status.installed && !status.install && (
+          <p>
+            Para instalar:{' '}
+            {isApple()
+              ? 'abra no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”.'
+              : 'no Chrome, toque no menu ⋮ e em “Instalar app” ou “Adicionar à tela inicial”.'}{' '}
+            O primeiro acesso baixa cerca de 1 MB; depois, funciona sem internet.
+          </p>
+        )}
         <div className="row">
           {status.install && (
             <button type="button" onClick={status.install}>
-              Instalar no tablet
+              Instalar no aparelho
             </button>
           )}
           <button type="button" onClick={() => onChange({ pin: '' })}>
