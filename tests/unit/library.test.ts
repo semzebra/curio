@@ -215,3 +215,17 @@ describe('fala e atividades', () => {
     expect(parseRoutine({ timerMinutes: 7, agenda: [1] })).toEqual(DEFAULT_ROUTINE);
   });
 });
+
+describe('figuras com desenho novo', () => {
+  it('uma prancha salva com o desenho antigo de "barulho" passa a ter o novo', () => {
+    const saved = structuredClone(defaultLibrary('all'));
+    saved.buttons.barulho = { ...saved.buttons.barulho, symbol: 'fone' };
+    expect(parseLibrary(saved)!.buttons.barulho.symbol).toBe('barulho');
+  });
+
+  it('se a família pôs uma foto própria, nada muda', () => {
+    const saved = structuredClone(defaultLibrary('all'));
+    saved.buttons.barulho = { ...saved.buttons.barulho, symbol: 'fone', image: 'foto-1' };
+    expect(parseLibrary(saved)!.buttons.barulho.symbol).toBe('fone');
+  });
+});
