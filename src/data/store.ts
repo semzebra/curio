@@ -12,10 +12,13 @@ type State = {
   history: Library[];
   /** falso quando o banco não abriu: a prancha funciona, mas nada é salvo */
   canSave: boolean;
+  /** por que não salva: ainda abrindo (aparelho lento) ou falhou de vez */
+  problem?: 'slow' | 'failed';
 };
 
 const MAX_UNDO = 30;
-const LOAD_TIMEOUT_MS = 4000;
+/** depois disso a criança já ganha a prancha padrão, e os dados seguem sendo esperados */
+const SLOW_AFTER_MS = 4000;
 
 const toFiles = (media: Media[]): MediaFiles =>
   Object.fromEntries(media.map((m) => [m.id, { blob: m.blob, url: URL.createObjectURL(m.blob) }]));
@@ -31,27 +34,49 @@ export function useStore() {
     setState(next);
   }, []);
 
-  useEffect(() => {
-    let alive = true;
-    const timeout = new Promise<never>((_, reject) => setTimeout(reject, LOAD_TIMEOUT_MS));
-    Promise.race([loadData(() => defaultLibrary(legacyMode())), timeout])
-      .then(({ library, media, dates }) => {
-        if (alive) apply({ library, media: toFiles(media), dates, history: [], canSave: true });
-      })
-      .catch(() => {
-        if (alive)
-          apply({
-            library: defaultLibrary(legacyMode()),
-            media: {},
-            dates: {},
-            history: [],
-            canSave: false,
-          });
+  const alive = useRef(true);
+
+  const fallback = useCallback(
+    (problem: 'slow' | 'failed') => {
+      const before = current.current;
+      // com a prancha dos dados já na tela, não troca por uma padrão
+      if (before?.canSave) return;
+      apply({
+        library: before?.library ?? defaultLibrary(legacyMode()),
+        media: {},
+        dates: {},
+        history: [],
+        canSave: false,
+        problem,
       });
+    },
+    [apply],
+  );
+
+  /**
+   * Aparelho lento: depois de alguns segundos a criança já tem a prancha padrão,
+   * mas os dados continuam sendo esperados e entram quando chegarem.
+   */
+  const load = useCallback(() => {
+    const slow = setTimeout(() => {
+      if (alive.current && !current.current) fallback('slow');
+    }, SLOW_AFTER_MS);
+    loadData(() => defaultLibrary(legacyMode()))
+      .then(({ library, media, dates }) => {
+        if (alive.current)
+          apply({ library, media: toFiles(media), dates, history: [], canSave: true });
+      })
+      .catch(() => alive.current && fallback('failed'))
+      .finally(() => clearTimeout(slow));
+  }, [apply, fallback]);
+
+  useEffect(() => {
+    alive.current = true;
+    load();
     return () => {
-      alive = false;
+      alive.current = false;
     };
-  }, [apply]);
+  }, [load]);
 
   /**
    * Mostra na hora e salva em seguida, para toques rápidos não se perderem.
@@ -73,6 +98,12 @@ export function useStore() {
 
   return {
     state,
+    /** tenta abrir os dados de novo, sem recarregar a página */
+    retry() {
+      if (current.current?.canSave) return;
+      apply({ ...current.current!, problem: 'slow' });
+      load();
+    },
     commit(library: Library, added?: Media[]) {
       const { history, library: previous } = current.current!;
       return write(library, [...history, previous].slice(-MAX_UNDO), added);

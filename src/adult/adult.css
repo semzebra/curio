@@ -661,3 +661,25 @@ button:disabled {
   flex: 1 1 260px;
   margin: 0;
 }
+
+.warning p {
+  margin: 0 0 10px;
+}
+.warning p:last-child:not(:has(+ button)) {
+  margin: 0;
+}
+.error-log {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.error-log time {
+  color: var(--mute);
+}
+.opening {
+  margin: 0;
+  padding: 40px;
+  text-align: center;
+  color: var(--mute);
+}

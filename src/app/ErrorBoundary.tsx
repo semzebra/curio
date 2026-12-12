@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { logError } from '../data/errors';
 
 /** Um erro fora da prancha nunca pode deixar a criança sem voz: volta para ela. */
 export class ErrorBoundary extends Component<
@@ -9,7 +10,8 @@ export class ErrorBoundary extends Component<
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch() {
+  componentDidCatch(error: Error) {
+    logError('tela', error);
     this.props.onError();
     this.setState({ failed: false });
   }

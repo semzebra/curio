@@ -5,13 +5,14 @@ import { useChild } from '../ui/context';
 
 /** posição de cada ponto sobre o desenho de 420 × 660 */
 const PLACES = [
-  { name: 'cabeça', article: 'a', box: [160, 12, 100, 70] },
-  { name: 'boca', article: 'a', box: [160, 140, 100, 54] },
-  { name: 'ouvido', article: 'o', box: [100, 90, 56, 70] },
-  { name: 'barriga', article: 'a', box: [150, 300, 120, 90] },
-  { name: 'peito', article: 'o', box: [150, 220, 120, 72] },
-  { name: 'braço', article: 'o', box: [58, 286, 80, 90] },
-  { name: 'perna', article: 'a', box: [150, 500, 120, 110] },
+  // as áreas se encostam sem se sobrepor: no celular deitado o desenho é pequeno
+  { name: 'cabeça', article: 'a', box: [156, 2, 108, 102] },
+  { name: 'boca', article: 'a', box: [150, 106, 120, 102] },
+  { name: 'ouvido', article: 'o', box: [76, 84, 78, 104] },
+  { name: 'peito', article: 'o', box: [140, 212, 140, 94] },
+  { name: 'barriga', article: 'a', box: [140, 308, 140, 100] },
+  { name: 'braço', article: 'o', box: [38, 240, 98, 146] },
+  { name: 'perna', article: 'a', box: [140, 414, 140, 220] },
 ];
 const LEVELS = [
   { symbol: 'calmo', name: 'pouco', say: 'um pouco' },

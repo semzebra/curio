@@ -16,13 +16,14 @@ export type Backup = {
 
 const FORMAT = 1;
 
+/** Em pedaços de múltiplo de 3 bytes, sem montar um texto enorme de uma vez. */
 async function toBase64(blob: Blob): Promise<string> {
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += 0x7ffe) {
+    parts.push(btoa(String.fromCharCode(...bytes.subarray(i, i + 0x7ffe))));
   }
-  return btoa(binary);
+  return parts.join('');
 }
 
 const fromBase64 = (data: string, type: string) =>

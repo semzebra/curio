@@ -298,5 +298,24 @@ export function parseLibrary(value: unknown): Library | null {
     const opens = (b as BoardButton).opens;
     return opens === undefined || Object.hasOwn(boards, opens);
   });
-  return opensExisting ? (value as unknown as Library) : null;
+  return opensExisting ? updateSymbols(value as unknown as Library) : null;
+}
+
+/**
+ * Figuras do vocabulário inicial que ganharam desenho novo. A prancha já salva
+ * guarda o desenho antigo; só troca se a família não pôs foto própria.
+ */
+const NEW_SYMBOLS: { id: string; from: string; to: string }[] = [
+  { id: 'barulho', from: 'fone', to: 'barulho' },
+];
+
+export function updateSymbols(library: Library): Library {
+  const stale = NEW_SYMBOLS.filter(({ id, from }) => {
+    const button = library.buttons[id];
+    return button && button.symbol === from && !button.image;
+  });
+  if (stale.length === 0) return library;
+  const buttons = { ...library.buttons };
+  for (const { id, to } of stale) buttons[id] = { ...buttons[id], symbol: to };
+  return { ...library, buttons };
 }

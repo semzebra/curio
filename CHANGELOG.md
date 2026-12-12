@@ -21,8 +21,15 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 - Atualização do app: ele procura versão nova sozinho (ao voltar para a frente e de hora em hora) e avisa o adulto, com o botão "Atualizar agora". Em Ajustes dá para procurar na hora. Nunca recarrega sozinho na tela da criança.
 
+- Proteção dos dados: lembrete de cópia de segurança em todas as páginas da área do adulto (para quem nunca guardou uma, ou tem cópia com mais de uma semana e mudanças depois dela), com o botão "Salvar cópia agora"; tamanho aproximado da cópia na página inicial; e, em Ajustes, o registro dos últimos problemas do app, só no aparelho, que o adulto pode copiar ou apagar.
+
 ### Mudado
 
+- Menos peso: o app deixa de baixar a fonte `latin-ext` (cerca de 160 KB), que o português não usa. Todos os caracteres do app continuam na fonte; só três símbolos decorativos usam a fonte do aparelho, como antes.
+- Cadeado da prancha com mais contraste, e "barulho" com desenho próprio (criança tapando os ouvidos), que não se confunde mais com o pedido "quero o fone".
+- Onde dói: as áreas do corpo ficaram maiores e se encostam sem se sobrepor, para o toque no celular deitado.
+- Aparelho lento ou sem acesso ao armazenamento: o app mostra "Abrindo o Curió…" em vez de tela em branco, a criança já tem a prancha padrão depois de 4 segundos e, se os dados chegarem, eles entram sozinhos. O aviso ao adulto explica que as figuras não foram apagadas e oferece "Tentar de novo".
+- A cópia de segurança converte fotos e vozes de forma mais leve, para não travar aparelhos simples.
 - As telas da criança fora da prancha (menu de Atividades, Meu dia, Primeiro e depois, Temporizador, Como estou, Onde dói, jogos e frase grande) passam a ter tamanho mínimo legível e cabem no celular; o botão do adulto vira só o cadeado em telas estreitas.
 - As pastas têm desenho próprio, com a aba encaixada no contorno e fundo azulado, para não se confundirem com as palavras.
 - A área do adulto não tem mais o item Atividades, que levava para fora dela; os jogos abrem pelo botão Atividades da prancha.
