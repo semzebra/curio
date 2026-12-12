@@ -19,6 +19,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 - Imprimir pranchas: uma folha A4 deitada por prancha, com as figuras nas mesmas posições da tela, para imprimir ou salvar em PDF direto do app (área do adulto → Imprimir). Funciona sem internet.
 
+- Atualização do app: ele procura versão nova sozinho (ao voltar para a frente e de hora em hora) e avisa o adulto, com o botão "Atualizar agora". Em Ajustes dá para procurar na hora. Nunca recarrega sozinho na tela da criança.
+
 ### Mudado
 
 - As telas da criança fora da prancha (menu de Atividades, Meu dia, Primeiro e depois, Temporizador, Como estou, Onde dói, jogos e frase grande) passam a ter tamanho mínimo legível e cabem no celular; o botão do adulto vira só o cadeado em telas estreitas.

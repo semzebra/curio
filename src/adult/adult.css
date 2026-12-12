@@ -646,3 +646,18 @@ button:disabled {
   min-height: 0;
   font-weight: 400;
 }
+
+.update-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border: 2px solid #358a43;
+  border-radius: 16px;
+  background: #d7f0d3;
+}
+.update-notice p {
+  flex: 1 1 260px;
+  margin: 0;
+}

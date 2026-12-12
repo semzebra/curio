@@ -1,7 +1,7 @@
 import { showAll, showStarter, type Library } from '../data/library';
 import { HOLD_OPTIONS, REPEAT_OPTIONS, type MenuButton, type Settings } from '../data/settings';
 import { isApple } from '../pwa/platform';
-import { useAppStatus } from '../pwa/status';
+import { useAppStatus, useUpdate } from '../pwa/status';
 import { say } from '../speech/say';
 import { useVoice } from '../speech/useVoice';
 import { useChild } from '../ui/context';
@@ -27,6 +27,7 @@ export function SettingsScreen({ settings, onChange, onCommit, onVoiceTest }: Pr
     hiddenHome.length === starter.length && starter.every((id) => hiddenHome.includes(id));
   const { voices, voice, status: voiceState } = useVoice(settings.voiceURI);
   const status = useAppStatus();
+  const { update, checkUpdate, applyUpdate } = useUpdate();
 
   return (
     <div className="settings">
@@ -192,6 +193,26 @@ export function SettingsScreen({ settings, onChange, onCommit, onVoiceTest }: Pr
           {status.offlineReady ? 'pronto para usar sem internet' : 'preparando uso sem internet'} ·{' '}
           {status.persisted ? 'dados protegidos' : 'dados ainda não protegidos'}
         </p>
+        <p className="muted" role="status">
+          {update.ready
+            ? 'Há uma versão nova pronta para entrar.'
+            : update.checking
+              ? 'Procurando versão nova…'
+              : update.checkedAt
+                ? `Você está na versão mais recente. Última busca às ${new Date(update.checkedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`
+                : 'O app procura versão nova sozinho quando há internet.'}
+        </p>
+        <div className="row">
+          {update.ready ? (
+            <button type="button" className="primary" onClick={applyUpdate}>
+              Atualizar agora
+            </button>
+          ) : (
+            <button type="button" disabled={update.checking} onClick={checkUpdate}>
+              Procurar atualização
+            </button>
+          )}
+        </div>
         {!status.installed && !status.install && (
           <p>
             Para instalar:{' '}

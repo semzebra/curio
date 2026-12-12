@@ -1,11 +1,38 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { registerSW } from 'virtual:pwa-register';
+import { createUpdater, type UpdateState, type Updater } from './updates';
 
 type InstallPrompt = Event & { prompt: () => Promise<unknown> };
 
+let updater: Updater | undefined;
+
 export function registerServiceWorker() {
-  // sem recarga automática: a versão nova só entra quando o app for fechado
-  registerSW({ immediate: true });
+  // sem recarga automática: a versão nova só entra quando o adulto pedir (ver updates.ts)
+  updater = createUpdater(registerSW, {
+    now: () => Date.now(),
+    onVisible: (callback) =>
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') callback();
+      }),
+    every: (ms, callback) => void window.setInterval(callback, ms),
+    onTakeover: (callback) =>
+      navigator.serviceWorker?.addEventListener('controllerchange', callback, { once: true }),
+    reload: () => window.location.reload(),
+  });
+}
+
+const idle: UpdateState = { ready: false, checking: false };
+const subscribe = (listener: () => void) => updater?.subscribe(listener) ?? (() => {});
+const snapshot = () => updater?.get() ?? idle;
+
+/** Versão nova do app: se há, e como procurar e aplicar. */
+export function useUpdate() {
+  const update = useSyncExternalStore(subscribe, snapshot);
+  return {
+    update,
+    checkUpdate: () => void updater?.check(),
+    applyUpdate: () => updater?.apply(),
+  };
 }
 
 export function useAppStatus() {
