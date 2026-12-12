@@ -19,8 +19,8 @@ type Mode = 'visibility' | 'move' | 'remove' | 'edit';
 const MODES: { id: Mode; name: string; help: string }[] = [
   {
     id: 'visibility',
-    name: 'Mostrar ou esconder',
-    help: 'Toque para mostrar ou esconder. A figura escondida guarda o lugar.',
+    name: 'Esconder',
+    help: 'Toque numa figura para mostrá-la ou escondê-la. A figura escondida guarda o lugar.',
   },
   {
     id: 'move',
@@ -112,45 +112,56 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
     <>
       <div className="title-row">
         <h1>{boardId === library.home ? 'Prancha inicial' : `Pasta ${board.name}`}</h1>
-        <button type="button" className="outline" disabled={!canUndo} onClick={onUndo}>
-          Desfazer
-        </button>
-        <button type="button" className="primary" onClick={newFigure}>
-          Nova figura
-        </button>
+        <div className="title-actions">
+          <button type="button" className="outline" disabled={!canUndo} onClick={onUndo}>
+            Desfazer
+          </button>
+          <button type="button" className="primary" onClick={newFigure}>
+            Nova figura
+          </button>
+        </div>
       </div>
-      <div className="tabs" role="group" aria-label="Prancha">
-        {Object.values(library.boards).map((b) => (
-          <button
-            key={b.id}
-            type="button"
-            aria-pressed={b.id === boardId}
-            onClick={() => {
-              // com uma figura na mão, trocar de aba leva ela junto
-              setConfirming(undefined);
-              setNotice('');
-              onBoard(b.id);
-            }}
-          >
-            {b.name}
-          </button>
-        ))}
-        <span className="gap" />
-        {MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            aria-pressed={m.id === mode}
-            onClick={() => {
-              setMoving(undefined);
-              setConfirming(undefined);
-              setNotice('');
-              setMode(m.id);
-            }}
-          >
-            {m.name}
-          </button>
-        ))}
+      <div className="tab-group">
+        <span className="tab-label" id="boards-label">
+          Prancha
+        </span>
+        <div className="tabs" role="group" aria-label="Prancha">
+          {Object.values(library.boards).map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              aria-pressed={b.id === boardId}
+              onClick={() => {
+                // com uma figura na mão, trocar de aba leva ela junto
+                setConfirming(undefined);
+                setNotice('');
+                onBoard(b.id);
+              }}
+            >
+              {b.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="tab-group">
+        <span className="tab-label">O que fazer</span>
+        <div className="modes" role="group" aria-label="O que fazer">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={m.id === mode}
+              onClick={() => {
+                setMoving(undefined);
+                setConfirming(undefined);
+                setNotice('');
+                setMode(m.id);
+              }}
+            >
+              {m.name}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="editor-bar">
         <p className="muted">
