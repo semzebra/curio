@@ -228,16 +228,44 @@
   --fill: #fbd5cf;
   --edge: #bc3925;
 }
-/* aba de pasta */
+/*
+ * Pasta: a aba e o corpo são um desenho só. A célula não tem borda própria;
+ * o corpo (::after) e a aba (::before) são desenhados dentro dela, então a aba
+ * nasce na quina e não invade o espaço das vizinhas.
+ */
+.cell[data-class='folder'] {
+  --fill: #e3e9f3;
+  --edge: #4b5873;
+  --tab: clamp(12px, 2.4vmin, 20px);
+  isolation: isolate;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding-top: calc(var(--tab) + clamp(4px, 0.8vmin, 8px));
+}
+.cell[data-class='folder']::after,
 .cell[data-class='folder']::before {
   content: '';
   position: absolute;
-  left: -4px;
-  top: -12px;
-  width: 40%;
-  height: 14px;
-  border-radius: 12px 12px 0 0;
-  background: var(--edge);
+  background: var(--fill);
+  border: var(--edge-width) solid var(--edge);
+}
+.cell[data-class='folder']::after {
+  inset: var(--tab) 0 0;
+  z-index: -2;
+  /* a quina da aba fica reta, para a aba continuar a lateral */
+  border-radius: 0 var(--radius) var(--radius) var(--radius);
+  box-shadow: 0 4px 0 rgb(34 31 41 / 14%);
+}
+.cell[data-class='folder']::before {
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 44%;
+  /* desce um pouco para cobrir a borda do corpo embaixo da aba */
+  height: calc(var(--tab) + var(--edge-width) + 1px);
+  border-bottom: 0;
+  border-radius: calc(var(--tab) * 0.8) calc(var(--tab) * 0.8) 0 0;
 }
 .cell[data-selected='true'],
 .cell[data-pressing='true'] {
