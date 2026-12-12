@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { symbolUrl } from '../app/symbols';
 
-export type AdultPage = 'home' | 'board' | 'routine' | 'progress' | 'settings';
+export type AdultPage = 'home' | 'board' | 'routine' | 'print' | 'progress' | 'settings';
 
 const MENU: { id: AdultPage; name: string }[] = [
   { id: 'home', name: 'Início' },
   { id: 'board', name: 'Prancha' },
   { id: 'routine', name: 'Rotina' },
+  { id: 'print', name: 'Imprimir' },
   { id: 'progress', name: 'Progresso' },
   { id: 'settings', name: 'Ajustes' },
 ];

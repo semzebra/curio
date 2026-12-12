@@ -1,0 +1,117 @@
+/* folhas para imprimir: A4 deitada, uma prancha por folha */
+.print-area {
+  display: flex;
+  justify-content: center;
+}
+.print-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  zoom: var(--zoom, 0.3);
+}
+.print-page {
+  padding: 8mm;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(34 31 41 / 25%);
+}
+.print-sheet {
+  /* a folha menos 8 mm de margem de cada lado, e 1 mm de folga contra folha em branco */
+  width: 281mm;
+  height: 193mm;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 3mm;
+  --edge-width: 0.9mm;
+  --radius: 4mm;
+  --cell: 150px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  color: var(--ink);
+}
+.print-sheet header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.print-sheet header strong {
+  font-size: 7mm;
+}
+.print-sheet header span {
+  font-size: 5mm;
+  font-weight: 700;
+  color: var(--chestnut);
+}
+.print-sheet footer {
+  font-size: 3.2mm;
+  color: var(--mute);
+  text-align: right;
+}
+.print-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 3mm;
+}
+.print-grid .cell {
+  box-shadow: none;
+}
+.print-empty {
+  border: 0.3mm dashed #c9ced6;
+  border-radius: 4mm;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+  body {
+    background: #fff;
+  }
+  /* o prefixo body dá força para vencer o estilo da tela, que vem depois */
+  body .adult {
+    position: static;
+    display: block;
+    background: #fff;
+  }
+  .adult nav,
+  .content > :not(.print-area) {
+    display: none !important;
+  }
+  body .adult .content {
+    display: block;
+    padding: 0;
+    overflow: visible;
+  }
+  .print-area {
+    display: block;
+  }
+  .print-pages {
+    display: block;
+    zoom: 1;
+  }
+  .print-page {
+    padding: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
+
+.print-controls fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 16px 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+}
+.print-controls legend {
+  padding: 0 8px;
+  font-weight: 700;
+}
