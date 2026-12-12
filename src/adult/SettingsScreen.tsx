@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { showAll, showStarter, type Library } from '../data/library';
 import { HOLD_OPTIONS, REPEAT_OPTIONS, type MenuButton, type Settings } from '../data/settings';
 import { isApple } from '../pwa/platform';
 import { useAppStatus, useUpdate } from '../pwa/status';
+import { clearErrors, errorsAsText, loadErrors } from '../data/errors';
 import { say } from '../speech/say';
 import { useVoice } from '../speech/useVoice';
 import { useChild } from '../ui/context';
@@ -28,6 +30,8 @@ export function SettingsScreen({ settings, onChange, onCommit, onVoiceTest }: Pr
   const { voices, voice, status: voiceState } = useVoice(settings.voiceURI);
   const status = useAppStatus();
   const { update, checkUpdate, applyUpdate } = useUpdate();
+  const [errors, setErrors] = useState(loadErrors);
+  const [copied, setCopied] = useState('');
 
   return (
     <div className="settings">
@@ -235,6 +239,53 @@ export function SettingsScreen({ settings, onChange, onCommit, onVoiceTest }: Pr
         <p>
           Se o código for trocado, o novo será pedido na próxima vez que a área do adulto for
           aberta.
+        </p>
+      </section>
+
+      <section>
+        <h2>Se algo der errado</h2>
+        <p>
+          O app guarda aqui, só neste aparelho, os últimos problemas que aconteceram. Nada é enviado
+          sozinho: se precisar de ajuda, copie e mande a quem está ajudando.
+        </p>
+        {errors.length === 0 ? (
+          <p className="muted">Nenhum problema registrado.</p>
+        ) : (
+          <ul className="error-log">
+            {errors.map((e) => (
+              <li key={`${e.at}-${e.message}`}>
+                <time>{new Date(e.at).toLocaleString('pt-BR')}</time> {e.message}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="row">
+          <button
+            type="button"
+            disabled={errors.length === 0}
+            onClick={() =>
+              void navigator.clipboard
+                ?.writeText(errorsAsText(errors, __APP_VERSION__, navigator.userAgent))
+                .then(() => setCopied('Copiado.'))
+                .catch(() => setCopied('Não foi possível copiar.'))
+            }
+          >
+            Copiar registro
+          </button>
+          <button
+            type="button"
+            disabled={errors.length === 0}
+            onClick={() => {
+              clearErrors();
+              setErrors([]);
+              setCopied('');
+            }}
+          >
+            Apagar registro
+          </button>
+        </div>
+        <p className="muted" role="status">
+          {copied}
         </p>
       </section>
     </div>

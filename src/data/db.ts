@@ -17,6 +17,8 @@ export type Loaded = { library: Library; media: Media[]; dates: BackupDates };
  * sobrescrito: a função falha e o app usa a prancha padrão sem salvar nada.
  */
 export function loadData(initial: () => Library): Promise<Loaded> {
+  // depois de uma falha ao abrir, o Dexie guarda o erro: fechar deixa tentar de novo
+  if (!db.isOpen()) db.close({ disableAutoOpen: false });
   return db.transaction('rw', db.kv, db.media, async () => {
     const saved = await db.kv.get('library');
     let library: Library | null;

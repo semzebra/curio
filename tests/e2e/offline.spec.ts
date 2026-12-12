@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openSettings, recordSpeech, spoken } from './helpers';
+import { openAdult, openSettings, recordSpeech, spoken } from './helpers';
 
 test.beforeEach(async ({ page }) => recordSpeech(page));
 
@@ -68,4 +68,30 @@ test('sem voz instalada ou só com voz pela internet, o adulto é avisado', asyn
   ).toBeVisible();
   await expect(page.getByText('Acesso Guiado').first()).toBeVisible();
   await expect(page.getByText(/Instalar no aparelho|Para instalar/)).toBeVisible();
+});
+
+test('sem conseguir abrir os dados, a criança tem a prancha e o adulto pode tentar de novo', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const open = indexedDB.open.bind(indexedDB);
+    Object.assign(window, { dbBroken: true });
+    indexedDB.open = (...args: Parameters<typeof open>) => {
+      if ((window as unknown as { dbBroken: boolean }).dbBroken) throw new Error('banco fora');
+      return open(...args);
+    };
+  });
+  await page.goto('/');
+  // a criança já pode falar
+  await expect(page.getByRole('button', { name: 'Falar a frase' })).toBeVisible();
+  await openAdult(page);
+  const alert = page.getByRole('alert').filter({ hasText: 'não foram apagadas' });
+  await expect(alert).toBeVisible();
+  await page.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(alert).toBeVisible();
+
+  // o banco volta: tentar de novo traz os dados e o aviso some
+  await page.evaluate(() => Object.assign(window, { dbBroken: false }));
+  await page.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(alert).toBeHidden();
 });

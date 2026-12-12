@@ -4,7 +4,7 @@ import type { BackupDates } from '../data/db';
 import { useVoice } from '../speech/useVoice';
 import { useChild } from '../ui/context';
 import { VoiceHelp } from './VoiceHelp';
-import { needsBackup, formatDate } from './backupInfo';
+import { needsBackup, formatDate, backupReminder, backupMegabytes } from './backupInfo';
 
 export type Shortcut = 'newFigure' | 'firstThen' | 'timer' | 'agenda' | 'calm' | 'pain';
 
@@ -27,8 +27,9 @@ type Props = {
 
 /** Mockup 18. */
 export function Home({ dates, onShortcut, onSaveBackup, onRestore, message }: Props) {
-  const { library, src, settings } = useChild();
+  const { library, src, settings, media } = useChild();
   const { status: voiceState } = useVoice(settings.voiceURI);
+  const size = backupMegabytes(Object.values(media).map((file) => file.blob));
   const week = weekWord();
   const word = library.buttons[week.id];
 
@@ -67,7 +68,18 @@ export function Home({ dates, onShortcut, onSaveBackup, onRestore, message }: Pr
             Última cópia: {dates.backupAt ? formatDate(dates.backupAt) : 'nenhuma ainda'}
           </p>
           {needsBackup(dates) && (
-            <p className="warning">Há mudanças que ainda não estão em nenhuma cópia.</p>
+            <p className="warning">
+              Há mudanças que ainda não estão em nenhuma cópia.
+              {backupReminder(dates, Date.now()) ? ' Vale guardar uma agora.' : ''}
+            </p>
+          )}
+          {size >= 1 && (
+            <p className="muted">
+              Fotos e vozes: cerca de {Math.round(size)} MB
+              {size > 100
+                ? '. A cópia é grande: em aparelhos simples, salve com o app aberto sozinho.'
+                : '.'}
+            </p>
           )}
           <div className="row">
             <button type="button" className="outline" onClick={onSaveBackup}>

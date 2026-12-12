@@ -76,8 +76,13 @@ export function App() {
   const [sentence, setSentence] = useState<Sentence>([]);
   const [message, setMessage] = useState('');
 
-  if (!store.state) return null;
-  const { library, media, dates, history, canSave } = store.state;
+  if (!store.state)
+    return (
+      <p className="opening" role="status">
+        Abrindo o Curió…
+      </p>
+    );
+  const { library, media, dates, history, canSave, problem } = store.state;
   const boardId = library.boards[editing.boardId] ? editing.boardId : library.home;
 
   function change(changes: Partial<Settings>) {
@@ -248,6 +253,10 @@ export function App() {
       <AdultShell
         page={page}
         canSave={canSave}
+        problem={problem}
+        onRetry={store.retry}
+        dates={dates}
+        onSaveBackup={() => void saveBackup()}
         onChildMode={toBoard}
         onPage={(next) => {
           setMessage('');

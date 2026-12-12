@@ -317,3 +317,35 @@ test('ajustes: o adulto pode procurar versão nova, e o app mostra o resultado',
   await expect(page.getByText(/Você está na versão mais recente/)).toBeVisible();
   await expect(page.getByText('Há uma versão nova do Curió.')).toBeHidden();
 });
+
+test('lembrete: depois de mudar a prancha, o app pede uma cópia e some ao salvar', async ({
+  page,
+}) => {
+  await recordSpeech(page);
+  await page.goto('/');
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await expect(page.getByText(/ainda não guardou uma cópia/)).toBeHidden();
+  await button(page, 'Esconder quero').click();
+  await expect(page.getByText(/ainda não guardou uma cópia/)).toBeVisible();
+  // na página inicial o aviso fica no próprio quadro da cópia
+  await menu(page, 'Início');
+  await expect(page.getByText(/ainda não estão em nenhuma cópia/)).toBeVisible();
+  await menu(page, 'Prancha');
+  const download = page.waitForEvent('download');
+  await button(page, 'Salvar cópia agora').click();
+  await download;
+  await expect(page.getByText(/ainda não guardou uma cópia/)).toBeHidden();
+});
+
+test('Ajustes mostra os problemas registrados e deixa apagar', async ({ page }) => {
+  await recordSpeech(page);
+  await page.goto('/');
+  await page.evaluate(() =>
+    window.dispatchEvent(new ErrorEvent('error', { error: new Error('falha de teste') })),
+  );
+  await openSettings(page);
+  await expect(page.getByText(/falha de teste/)).toBeVisible();
+  await button(page, 'Apagar registro').click();
+  await expect(page.getByText('Nenhum problema registrado.')).toBeVisible();
+});
