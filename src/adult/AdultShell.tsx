@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { symbolUrl } from '../app/symbols';
+import { UpdateNotice } from './UpdateNotice';
 
 export type AdultPage = 'home' | 'board' | 'routine' | 'print' | 'progress' | 'settings';
 
@@ -50,6 +51,7 @@ export function AdultShell({ page, onPage, onChildMode, canSave, children }: Pro
             mudança será salva.
           </p>
         )}
+        <UpdateNotice />
         {children}
       </div>
     </div>

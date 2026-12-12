@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { menu, openAdult, recordSpeech, spoken, typeCode } from './helpers';
+import { menu, openAdult, openSettings, recordSpeech, spoken, typeCode } from './helpers';
 
 test.use({
   permissions: ['microphone'],
@@ -305,4 +305,15 @@ test('imprimir: uma folha A4 por prancha, e o PDF tem uma página para cada', as
   const before = await home.locator('.cell').count();
   await page.getByRole('checkbox', { name: 'Incluir as figuras escondidas' }).check();
   expect(await home.locator('.cell').count()).toBeGreaterThan(before);
+});
+
+test('ajustes: o adulto pode procurar versão nova, e o app mostra o resultado', async ({
+  page,
+}) => {
+  await recordSpeech(page);
+  await page.goto('/');
+  await openSettings(page);
+  await page.getByRole('button', { name: 'Procurar atualização' }).click();
+  await expect(page.getByText(/Você está na versão mais recente/)).toBeVisible();
+  await expect(page.getByText('Há uma versão nova do Curió.')).toBeHidden();
 });
