@@ -15,6 +15,7 @@ import { BoardScreen, type Sentence } from '../board/BoardScreen';
 import { FullSentence } from '../board/FullSentence';
 import { decodeBackup, encodeBackup } from '../data/backup';
 import { showAll, showStarter, type Library } from '../data/library';
+import { loadCalm, saveCalm, type Calm as CalmConfig } from '../data/calm';
 import { loadRoutine, saveRoutine, type Routine } from '../data/routine';
 import { loadSettings, saveSettings, type Settings } from '../data/settings';
 import { useStore } from '../data/store';
@@ -62,6 +63,7 @@ export function App() {
   const [settings, setSettings] = useState(loadSettings);
   const [welcome, setWelcome] = useState(() => firstRun(settings));
   const [routine, setRoutine] = useState(loadRoutine);
+  const [calm, setCalm] = useState(loadCalm);
   const [screen, setScreen] = useState<Screen>('board');
   const [page, setPage] = useState<AdultPage>('home');
   /** para onde ir depois do código, e para onde voltar se desistir */
@@ -93,6 +95,11 @@ export function App() {
     });
   }
 
+  function changeCalm(next: CalmConfig) {
+    setCalm(next);
+    saveCalm(next);
+  }
+
   function go(next: Screen) {
     stopSpeaking();
     setScreen(next);
@@ -119,6 +126,7 @@ export function App() {
       Object.entries(media).map(([id, file]) => ({ id, blob: file.blob })),
       Date.now(),
       routine,
+      calm,
     );
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -138,6 +146,7 @@ export function App() {
       await store.restore(backup.library, backup.media, backup.createdAt);
       change(backup.settings);
       changeRoutine(backup.routine);
+      changeCalm(backup.calm);
       setSentence([]);
       setMessage(`Cópia de ${date} restaurada.`);
     } catch (error) {
@@ -207,7 +216,7 @@ export function App() {
           <Timer routine={routine} onBack={toBoard} onEdit={() => askCode('routine', 'timer')} />
         );
       case 'calm':
-        return <Calm onBack={toBoard} />;
+        return <Calm calm={calm} onBack={toBoard} />;
       case 'pain':
         return <Pain onBack={toBoard} />;
       case 'activities':
@@ -274,7 +283,13 @@ export function App() {
             }}
           />
         ) : page === 'routine' ? (
-          <RoutinePage routine={routine} onChange={changeRoutine} onOpen={go} />
+          <RoutinePage
+            routine={routine}
+            onChange={changeRoutine}
+            calm={calm}
+            onCalm={changeCalm}
+            onOpen={go}
+          />
         ) : page === 'progress' ? (
           <ProgressPage />
         ) : (

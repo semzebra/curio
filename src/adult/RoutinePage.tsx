@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { allPictures, findPicture } from '../data/pictures';
+import {
+  calmFeelings,
+  CALM_FEELINGS,
+  DEFAULT_CALM,
+  HELPS_MAX,
+  commonRequests,
+  helpsFor,
+  type Calm,
+} from '../data/calm';
+import { allPictures, findPicture, type Picture } from '../data/pictures';
 import { AGENDA_MAX, TIMER_OPTIONS, type Routine } from '../data/routine';
 import { useChild } from '../ui/context';
 import { PicturePicker } from './PicturePicker';
@@ -7,12 +16,15 @@ import { PicturePicker } from './PicturePicker';
 type Props = {
   routine: Routine;
   onChange: (changes: Partial<Routine>) => void;
-  onOpen: (screen: 'firstThen' | 'agenda' | 'timer') => void;
+  calm: Calm;
+  onCalm: (calm: Calm) => void;
+  onOpen: (screen: 'firstThen' | 'agenda' | 'timer' | 'calm') => void;
 };
 
-export function RoutinePage({ routine, onChange, onOpen }: Props) {
+export function RoutinePage({ routine, onChange, calm, onCalm, onOpen }: Props) {
   const { library, src } = useChild();
   const [picking, setPicking] = useState<(id: string) => void>();
+  const [feeling, setFeeling] = useState(CALM_FEELINGS[0]);
   const pick = (apply: (id: string) => void) => setPicking(() => apply);
 
   function slot(label: string, id: string, apply: (id: string) => void) {
@@ -31,7 +43,39 @@ export function RoutinePage({ routine, onChange, onOpen }: Props) {
     );
   }
 
-  const open = (screen: 'firstThen' | 'agenda' | 'timer', name: string) => (
+  const feelings = calmFeelings(library);
+  const chosen = feelings.find((f) => f.id === feeling) ?? feelings[0];
+  const listed = (ids: string[], pictures: Picture[], change: (ids: string[]) => void) => (
+    <div className="row">
+      {pictures.map((picture) => (
+        <div key={picture.id} className="agenda-slot">
+          <div className="slot" aria-label={picture.label}>
+            <img src={src(picture)} alt="" />
+            <span>{picture.label}</span>
+          </div>
+          <button
+            type="button"
+            className="link"
+            aria-label={`Tirar ${picture.label}`}
+            onClick={() => change(ids.filter((id) => id !== picture.id))}
+          >
+            tirar
+          </button>
+        </div>
+      ))}
+      {ids.length < HELPS_MAX && (
+        <button
+          type="button"
+          className="slot"
+          onClick={() => pick((id) => change([...new Set([...ids, id])]))}
+        >
+          + figura
+        </button>
+      )}
+    </div>
+  );
+
+  const open = (screen: 'firstThen' | 'agenda' | 'timer' | 'calm', name: string) => (
     <button type="button" className="primary" onClick={() => onOpen(screen)}>
       Mostrar {name}
     </button>
@@ -102,6 +146,45 @@ export function RoutinePage({ routine, onChange, onOpen }: Props) {
           {slot('Quando acabar', routine.timerThen, (timerThen) => onChange({ timerThen }))}
         </div>
         <div className="row">{open('timer', 'temporizador')}</div>
+      </section>
+      <section className="panel">
+        <h2>Como estou</h2>
+        <p className="muted">
+          Os sentimentos vêm da pasta Sentir da prancha. Aqui você escolhe o que a criança pode
+          pedir em cada um, e o que vale para qualquer sentimento.
+        </p>
+        <div className="tabs" role="group" aria-label="Sentimento">
+          {feelings.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={f.id === chosen?.id}
+              onClick={() => setFeeling(f.id)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        {chosen && (
+          <>
+            <h3>Quando está {chosen.label}</h3>
+            {listed(calm.helps[chosen.id] ?? [], helpsFor(library, calm, chosen.id), (ids) =>
+              onCalm({ ...calm, helps: { ...calm.helps, [chosen.id]: ids } }),
+            )}
+          </>
+        )}
+        <h3>Para qualquer sentimento (“quero outra coisa”)</h3>
+        {listed(calm.common, commonRequests(library, calm), (common) =>
+          onCalm({ ...calm, common }),
+        )}
+        <div className="row">
+          <button type="button" className="primary" onClick={() => onOpen('calm')}>
+            Mostrar como estou
+          </button>
+          <button type="button" className="outline" onClick={() => onCalm(DEFAULT_CALM)}>
+            Voltar ao padrão
+          </button>
+        </div>
       </section>
       {picking && (
         <PicturePicker

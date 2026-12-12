@@ -1,67 +1,85 @@
 import { useState } from 'react';
-import { findPicture, type Picture } from '../data/pictures';
+import {
+  calmFeelings,
+  commonRequests,
+  feelingPhrase,
+  helpPhrase,
+  helpsFor,
+  type Calm as CalmConfig,
+} from '../data/calm';
+import type { Picture } from '../data/pictures';
 import { BackButton } from '../ui/BackButton';
 import { useChild } from '../ui/context';
 
-const FEELINGS = [
-  { id: 'feliz', label: 'feliz', say: 'estou feliz' },
-  { id: 'triste', label: 'triste', say: 'estou triste' },
-  { id: 'bravo', label: 'bravo', say: 'estou bravo' },
-  { id: 'medo', label: 'com medo', say: 'estou com medo' },
-  { id: 'cansado', label: 'cansado', say: 'estou cansado' },
-];
-const HELPS = [
-  { symbol: 'respirar', label: 'respirar', say: 'quero respirar' },
-  { symbol: 'abraco', label: 'abraço', say: 'quero um abraço' },
-  { symbol: 'fone', label: 'fone', say: 'quero o fone' },
-  { symbol: 'cantinho', label: 'cantinho', say: 'quero meu cantinho' },
-];
+type Step =
+  { name: 'feeling' } | { name: 'help'; feeling: string } | { name: 'common'; feeling?: string };
 
-/** Mockup 10: primeiro como está, depois o que ajuda. */
-export function Calm({ onBack }: { onBack: () => void }) {
+/** Mockup 10: primeiro como está, depois o que ajuda, ou outra coisa que a criança queira. */
+export function Calm({ calm, onBack }: { calm: CalmConfig; onBack: () => void }) {
   const { library, src, text, speak } = useChild();
-  const [chosen, setChosen] = useState(false);
-  const feelingPicture = (id: string): Picture =>
-    findPicture(library, id) ?? { id, label: id, symbol: id };
+  const [step, setStep] = useState<Step>({ name: 'feeling' });
+
+  const title =
+    step.name === 'feeling'
+      ? 'como você está?'
+      : step.name === 'help'
+        ? 'o que ajuda?'
+        : 'o que você quer?';
+  const cards: { picture: Picture; say: string; onPick?: () => void }[] =
+    step.name === 'feeling'
+      ? calmFeelings(library).map((picture) => ({
+          picture,
+          say: feelingPhrase(picture),
+          onPick: () => setStep({ name: 'help', feeling: picture.id }),
+        }))
+      : (step.name === 'help'
+          ? helpsFor(library, calm, step.feeling)
+          : commonRequests(library, calm)
+        ).map((picture) => ({ picture, say: helpPhrase(picture) }));
 
   return (
     <main className="child calm">
       <div className="child-head">
         <BackButton onBack={onBack} />
-        <h1>{text(chosen ? 'o que ajuda?' : 'como você está?')}</h1>
+        <h1>{text(title)}</h1>
       </div>
       <div className="child-body">
         <div className="line choices">
-          {!chosen &&
-            FEELINGS.map((feeling) => (
-              <button
-                key={feeling.id}
-                type="button"
-                className="card choice"
-                onClick={() => {
-                  speak(feeling.say);
-                  setChosen(true);
-                }}
-              >
-                <img src={src(feelingPicture(feeling.id))} alt="" />
-                <span>{text(feeling.label)}</span>
-              </button>
-            ))}
-          {chosen &&
-            HELPS.map((help) => (
-              <button
-                key={help.symbol}
-                type="button"
-                className="card choice wide"
-                onClick={() => speak(help.say)}
-              >
-                <img src={src(help)} alt="" />
-                <span>{text(help.label)}</span>
-              </button>
-            ))}
+          {cards.map(({ picture, say, onPick }) => (
+            <button
+              key={picture.id}
+              type="button"
+              className={`card choice${step.name === 'feeling' ? '' : ' wide'}`}
+              onClick={() => {
+                speak(say);
+                onPick?.();
+              }}
+            >
+              <img src={src(picture)} alt="" />
+              <span>{text(picture.label)}</span>
+            </button>
+          ))}
         </div>
-        {chosen && (
-          <button type="button" className="big" onClick={() => setChosen(false)}>
+        {step.name === 'help' && (
+          <button
+            type="button"
+            className="big"
+            onClick={() => setStep({ name: 'common', feeling: step.feeling })}
+          >
+            {text('quero outra coisa')}
+          </button>
+        )}
+        {step.name === 'common' && step.feeling && (
+          <button
+            type="button"
+            className="big"
+            onClick={() => setStep({ name: 'help', feeling: step.feeling! })}
+          >
+            {text('voltar')}
+          </button>
+        )}
+        {step.name !== 'feeling' && (
+          <button type="button" className="big" onClick={() => setStep({ name: 'feeling' })}>
             {text('escolher outro sentimento')}
           </button>
         )}

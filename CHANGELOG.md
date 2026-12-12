@@ -15,6 +15,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 - Editor de pranchas: mover uma figura para outra prancha (troque de aba com a figura escolhida), tirar qualquer figura (núcleo e pastas pedem um segundo toque; pasta só sai vazia) e trazer de volta as figuras originais.
 
+- Como estou: os sentimentos vêm da pasta Sentir da prancha (feliz, triste, bravo, com medo, cansado e barulho), cada um com 4 a 5 ajudas próprias, e o botão “quero outra coisa” traz pedidos para qualquer sentimento (água, banheiro, comer, ajuda, mamãe, papai). A família edita tudo em Rotina → Como estou, e a cópia de segurança leva junto.
+
 ### Mudado
 
 - As telas da criança fora da prancha (menu de Atividades, Meu dia, Primeiro e depois, Temporizador, Como estou, Onde dói, jogos e frase grande) passam a ter tamanho mínimo legível e cabem no celular; o botão do adulto vira só o cadeado em telas estreitas.

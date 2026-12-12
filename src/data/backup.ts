@@ -1,6 +1,7 @@
 /** Cópia de segurança: um único arquivo com prancha, ajustes, rotina, fotos e vozes. */
 import type { Media } from './db';
 import { mediaIds, parseLibrary, type Library } from './library';
+import { DEFAULT_CALM, parseCalm, type Calm } from './calm';
 import { parseRoutine, type Routine } from './routine';
 import { parseSettings, type Settings } from './settings';
 
@@ -10,6 +11,7 @@ export type Backup = {
   settings: Omit<Settings, 'pin'>;
   media: Media[];
   routine: Routine;
+  calm: Calm;
 };
 
 const FORMAT = 1;
@@ -32,6 +34,7 @@ export async function encodeBackup(
   media: Media[],
   createdAt: number,
   routine: Routine,
+  calm: Calm = DEFAULT_CALM,
 ): Promise<string> {
   const used = new Set(mediaIds(library));
   // o código do adulto é de cada aparelho e não vai na cópia
@@ -43,6 +46,7 @@ export async function encodeBackup(
     settings: rest,
     library,
     routine,
+    calm,
     media: await Promise.all(
       media
         .filter((m) => used.has(m.id))
@@ -77,6 +81,7 @@ export function decodeBackup(text: string): Backup {
       settings,
       media,
       routine: parseRoutine(data.routine),
+      calm: parseCalm(data.calm),
     };
   } catch (error) {
     if (error instanceof Error && error.message.includes('Curió')) throw error;
