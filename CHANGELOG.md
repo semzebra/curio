@@ -25,6 +25,9 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Mudado
 
+- Menos peso: o app deixa de baixar a fonte `latin-ext` (cerca de 160 KB), que o português não usa. Todos os caracteres do app continuam na fonte; só três símbolos decorativos usam a fonte do aparelho, como antes.
+- Cadeado da prancha com mais contraste, e "barulho" com desenho próprio (criança tapando os ouvidos), que não se confunde mais com o pedido "quero o fone".
+- Onde dói: as áreas do corpo ficaram maiores e se encostam sem se sobrepor, para o toque no celular deitado.
 - Aparelho lento ou sem acesso ao armazenamento: o app mostra "Abrindo o Curió…" em vez de tela em branco, a criança já tem a prancha padrão depois de 4 segundos e, se os dados chegarem, eles entram sozinhos. O aviso ao adulto explica que as figuras não foram apagadas e oferece "Tentar de novo".
 - A cópia de segurança converte fotos e vozes de forma mais leve, para não travar aparelhos simples.
 - As telas da criança fora da prancha (menu de Atividades, Meu dia, Primeiro e depois, Temporizador, Como estou, Onde dói, jogos e frase grande) passam a ter tamanho mínimo legível e cabem no celular; o botão do adulto vira só o cadeado em telas estreitas.
