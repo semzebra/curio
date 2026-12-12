@@ -132,8 +132,9 @@
 /* onde dói */
 .body-map {
   position: relative;
-  width: calc(420 * var(--u));
-  height: calc(660 * var(--u));
+  /* cresce no celular em pé, onde sobra altura, para as áreas serem fáceis de tocar */
+  height: min(max(calc(660 * var(--u)), min(58vh, 150vw)), calc(100vh - 56px));
+  aspect-ratio: 420 / 660;
 }
 .body-map svg {
   display: block;

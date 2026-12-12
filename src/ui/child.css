@@ -4,7 +4,7 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 24px;
+  padding: clamp(12px, 3vw, 24px);
   gap: 16px;
   overflow: auto;
   background: var(--bg);
@@ -12,7 +12,9 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: manipulation;
-  --u: min(1px, 0.078125vw, 0.125vh); /* 1px na tela de referência 1280 × 800 */
+  /* 1px na tela de referência 1280 × 800; encolhe com a tela, mas nunca abaixo de 0,5px,
+     senão botões e letras ficam pequenos demais para o dedo e para os olhos no celular */
+  --u: max(min(1px, 0.078125vw, 0.125vh), 0.5px);
 }
 .child.white {
   background: #fff;
@@ -24,7 +26,7 @@
 .child-head {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: clamp(12px, 2.4vw, 24px);
   flex: none;
 }
 .child-head h1 {
@@ -37,8 +39,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: calc(36 * var(--u));
+}
+/* centraliza quando sobra espaço e começa no alto quando falta, sem cobrir o título */
+.child-body::before,
+.child-body::after {
+  content: '';
+  flex: 1 1 0;
 }
 .line {
   display: flex;
@@ -145,8 +152,11 @@ main.child {
   z-index: 1;
 }
 .menu-cards {
+  width: min(100%, calc(3 * 360 * var(--u) + 2 * 28 * var(--u)));
   display: grid;
-  grid-template-columns: repeat(3, calc(360 * var(--u)));
+  justify-content: center;
+  /* quantas colunas couberem, sem passar de 360 na tela de referência */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(300 * var(--u))), 1fr));
   gap: calc(28 * var(--u));
 }
 .menu-cards .card {
@@ -158,8 +168,15 @@ main.child {
   width: calc(160 * var(--u));
   height: calc(160 * var(--u));
 }
-@media (orientation: portrait) {
-  .menu-cards {
-    grid-template-columns: repeat(2, calc(360 * var(--u)));
+
+/* sem largura para o nome, o botão do adulto fica só com o cadeado */
+@media (max-width: 520px) {
+  .adult-button {
+    width: 56px;
+    justify-content: center;
+    padding: 0;
+  }
+  .adult-button span {
+    display: none;
   }
 }
