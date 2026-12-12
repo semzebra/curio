@@ -156,7 +156,7 @@ export function FigureEditor({ boardId, index, onCommit, onClose }: Props) {
           />
         </label>
         <div className="field">
-          <span>Voz {audio ? '· usando a sua gravação' : '· voz do tablet'}</span>
+          <span>Voz {audio ? '· usando a sua gravação' : '· voz do aparelho'}</span>
           <div className="row">
             <button
               type="button"
@@ -164,7 +164,7 @@ export function FigureEditor({ boardId, index, onCommit, onClose }: Props) {
               disabled={!spoken}
               onClick={() => say([{ text: spoken }], { voice, rate: settings.rate })}
             >
-              Ouvir voz do tablet
+              Ouvir voz do aparelho
             </button>
             <button
               type="button"

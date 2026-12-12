@@ -38,7 +38,7 @@ test('figura nova com foto e voz aparece na prancha e continua depois de reabrir
   await page.waitForTimeout(600);
   await expect(button(page, 'pipoca').locator('img')).toHaveAttribute('src', /^blob:/);
   await button(page, 'pipoca').click();
-  // a gravação substitui a voz do tablet
+  // a gravação substitui a voz do aparelho
   expect(await spoken(page)).toEqual(['comidas']);
 });
 
@@ -84,7 +84,7 @@ test('primeiro acesso escolhe quantas figuras aparecem', async ({ browser }) => 
   const page = await (await browser.newContext({ baseURL: 'http://localhost:4273' })).newPage();
   await recordSpeech(page, false);
   await page.goto('/');
-  await button(page, 'Preparar o tablet').click();
+  await button(page, 'Preparar o aparelho').click();
   await page.getByRole('button', { name: /Todas · 18/ }).click();
   await button(page, 'Continuar').click();
   await expect(page.locator('.grid .cell')).toHaveCount(18);
@@ -133,4 +133,24 @@ test('rotina abre sem código, e mudar pede o código e cai na configuração', 
   await button(page, 'Mudar').click();
   await typeCode(page);
   await expect(page.getByRole('heading', { name: 'Rotina' })).toBeVisible();
+});
+
+test('código e área do adulto cabem em qualquer largura', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.getByRole('button', { name: 'Atividades', exact: true }).click();
+  await page.getByRole('button', { name: 'Área do adulto' }).click();
+  const outside = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('main *, .content *')]
+        .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
+        .map((el) => `${el.tagName}.${el.className}`),
+    );
+  await typeCode(page);
+  for (const width of [320, 360, 480, 640, 700, 820, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const name of ['Início', 'Prancha', 'Rotina', 'Progresso', 'Ajustes']) {
+      await page.locator('nav').getByRole('button', { name, exact: true }).click();
+      expect(await outside(), `${name} em ${width}`).toEqual([]);
+    }
+  }
 });

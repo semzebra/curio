@@ -104,7 +104,7 @@ describe('cópia de segurança', () => {
 });
 
 describe('fala e atividades', () => {
-  it('junta palavras da voz do tablet e separa gravações', () => {
+  it('junta palavras da voz do aparelho e separa gravações', () => {
     expect(
       groupUtterances([
         { text: 'eu' },

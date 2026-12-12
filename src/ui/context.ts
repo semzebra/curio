@@ -29,7 +29,7 @@ export function useChild() {
     ...child,
     src,
     text: (s: string) => (settings.uppercase ? s.toLocaleUpperCase('pt-BR') : s),
-    /** fala um texto livre com a voz do tablet */
+    /** fala um texto livre com a voz do aparelho */
     speak: (text: string, rate = settings.rate) => say([{ text }], { voice, rate }),
     /** fala figuras, usando a gravação da família quando houver */
     speakPictures: (pictures: Picture[]) =>

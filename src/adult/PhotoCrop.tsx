@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Slider } from '../ui/Slider';
 
 const SIZE = 512;
 
@@ -60,11 +61,10 @@ export function PhotoCrop({ file, onDone, onCancel }: Props) {
         />
         <label>
           Aproximar
-          <input
-            type="range"
-            min="1"
-            max="4"
-            step="0.05"
+          <Slider
+            min={1}
+            max={4}
+            step={0.05}
             value={zoom}
             onChange={(e) => setZoom(Number(e.target.value))}
           />

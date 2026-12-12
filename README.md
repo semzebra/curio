@@ -45,7 +45,7 @@ família, terapeuta ou escola pode usar, copiar e melhorar.
 
 ## Como usar
 
-1. Abra **<https://curio.semzebra.com.br>** no Chrome do tablet.
+1. Abra **<https://curio.semzebra.com.br>** no Chrome do tablet ou do celular.
 2. Instale: menu ⋮ → **Adicionar à tela inicial** (ou **Instalar app**).
 3. Abra pelo ícone. Depois do primeiro acesso, funciona sem internet.
 
@@ -53,7 +53,9 @@ família, terapeuta ou escola pode usar, copiar e melhorar.
 - Para mudar figuras e ajustes: **Atividades → Área do adulto** e crie um código de 4 números.
 - Para a criança não sair do app, [fixe a tela](https://support.google.com/android/answer/9455138) no
   Android.
-- A voz é a do aparelho: é preciso ter uma voz em português instalada.
+- A voz é a do aparelho: é preciso ter uma voz em português instalada, de preferência uma que funcione sem internet. A área do adulto avisa quando ela falta. Dá para gravar a voz da família em cada figura.
+- No iPhone, abra no Safari e use Compartilhar → **Adicionar à Tela de Início**. Para a criança não sair do app, use o Acesso Guiado.
+- O primeiro acesso baixa cerca de 1 MB.
 
 ## Privacidade
 

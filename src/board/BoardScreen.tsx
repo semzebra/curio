@@ -7,24 +7,29 @@ import { createTapFilter } from '../input/tapFilter';
 import { usePress } from '../input/usePress';
 import { useChild } from '../ui/context';
 import { Cell } from './Cell';
+import { chooseShape } from './shape';
 import './board.css';
 
 const MAX_WORDS = 6;
 const LOCK_HOLD_MS = 2000;
 const MENU_HOLD_MS = 1000;
-/** ordem das 18 posições na tela em pé: 4 colunas, núcleo no alto (mockup 6) */
-const PORTRAIT = [0, 1, 2, 3, 6, 7, 8, 9, 12, 13, 14, 15, 4, 10, 16, null, 5, 11, 17];
-
-const portraitQuery = () => window.matchMedia('(orientation: portrait)');
-const usePortrait = () =>
-  useSyncExternalStore(
-    (onChange) => {
-      const query = portraitQuery();
-      query.addEventListener('change', onChange);
-      return () => query.removeEventListener('change', onChange);
-    },
-    () => portraitQuery().matches,
-  );
+const readShape = () => chooseShape(window.innerWidth, window.innerHeight);
+let lastShape = readShape();
+/** Troca de formato só quando a medida muda; mantém a mesma referência entre leituras. */
+const currentShape = () => {
+  const next = readShape();
+  const same =
+    next.columns === lastShape.columns &&
+    next.stacked === lastShape.stacked &&
+    Math.round(next.cell) === Math.round(lastShape.cell);
+  if (!same) lastShape = next;
+  return lastShape;
+};
+const useShape = () =>
+  useSyncExternalStore((onChange) => {
+    window.addEventListener('resize', onChange);
+    return () => window.removeEventListener('resize', onChange);
+  }, currentShape);
 
 /** A frase guarda ids: uma figura editada aparece atualizada. */
 export type Sentence = string[];
@@ -42,7 +47,7 @@ export function BoardScreen({ sentence, onSentence, onAdult, onMenu, onFullSente
   const [boardId, setBoardId] = useState(library.home);
   const [selected, setSelected] = useState<string>();
   const filter = useRef(createTapFilter());
-  const portrait = usePortrait();
+  const shape = useShape();
   const { uppercase, holdMs, repeatMs, menuButton } = settings;
   const words = sentence.flatMap((id) => library.buttons[id] ?? []);
 
@@ -82,10 +87,20 @@ export function BoardScreen({ sentence, onSentence, onAdult, onMenu, onFullSente
   const lock = usePress(onAdult, LOCK_HOLD_MS);
 
   const cells = visibleCells(library, boardId);
-  const ordered = portrait ? PORTRAIT.map((i) => (i === null ? null : cells[i])) : cells;
+  const ordered = shape.order.map((i) => (i === null ? null : cells[i]));
 
   return (
-    <div className="board-screen" data-portrait={portrait}>
+    <div
+      className="board-screen"
+      data-stacked={shape.stacked}
+      style={
+        {
+          '--columns': shape.columns,
+          '--rows': shape.rows,
+          '--cell': `${Math.round(shape.cell)}px`,
+        } as React.CSSProperties
+      }
+    >
       <div className="bar">
         <button type="button" className="control home" aria-label="Início" {...home.handlers}>
           <img src={symbolUrl('casa')} alt="" draggable={false} />

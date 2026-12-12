@@ -2,6 +2,22 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## Não lançado
+
+### Adicionado
+
+- A prancha se adapta a qualquer tela: o app escolhe o formato (6, 4 ou 3 colunas, barra no alto ou controles embaixo) que dá as maiores figuras, e tamanhos, textos e espaços crescem e encolhem com a janela. Nenhum alvo de toque fica abaixo de 56 px.
+- Campos de formulário mais redondos: listas, barras deslizantes (com a parte percorrida pintada), caixas e textos.
+- A área do adulto se adapta à largura: menu ao lado ou em faixa no alto, e teclado do código em 5 ou 3 colunas.
+- Aviso ao adulto quando o aparelho não tem voz em português, ou só tem voz que pede internet.
+- Aviso de navegador antigo, em vez de tela em branco.
+- Como instalar no Android e no iPhone, e como fixar a tela (Acesso Guiado no iPhone) com o celular em uso.
+
+### Mudado
+
+- O app abre em Chrome 87+ e Safari 14+ (antes, só nos mais novos).
+- Os textos dizem “aparelho” em vez de “tablet”.
+
 ## 0.2.0
 
 Primeira versão pública.

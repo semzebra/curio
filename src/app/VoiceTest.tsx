@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStatus } from '../pwa/status';
 import { buildReport, medianDelay, type Attempt } from '../speech/report';
 import { portugueseVoices, speak, speechSupported, watchVoices } from '../speech/speech';
+import { Slider } from '../ui/Slider';
 import { symbolUrl } from './symbols';
 import { TEST_WORDS } from './words';
 
@@ -67,12 +68,12 @@ export function VoiceTest({ onClose }: { onClose: () => void }) {
         <img src={symbolUrl('curio-cantando')} alt="" width={96} height={96} />
         <div>
           <h1>curió</h1>
-          <p>Teste de voz do tablet</p>
+          <p>Teste de voz do aparelho</p>
         </div>
         <div className="actions">
           {status.install && (
             <button className="primary" onClick={status.install}>
-              Instalar no tablet
+              Instalar no aparelho
             </button>
           )}
           <button className="primary" onClick={onClose}>
@@ -115,11 +116,10 @@ export function VoiceTest({ onClose }: { onClose: () => void }) {
         </label>
         <label>
           Velocidade: {rate.toFixed(1)}
-          <input
-            type="range"
-            min="0.5"
-            max="1.2"
-            step="0.1"
+          <Slider
+            min={0.5}
+            max={1.2}
+            step={0.1}
             value={rate}
             onChange={(e) => setRate(Number(e.target.value))}
           />

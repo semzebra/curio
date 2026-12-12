@@ -44,3 +44,28 @@ test('o manifesto permite instalar', async ({ page, request }) => {
     expect((await request.get(`/${icon.src}`)).ok(), icon.src).toBe(true);
   }
 });
+
+test('navegador antigo vê um aviso em vez de tela em branco', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'structuredClone', { value: undefined }),
+  );
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: /precisa de um navegador mais novo/ }),
+  ).toBeVisible();
+  await expect(page.locator('#root')).toBeHidden();
+});
+
+test('sem voz instalada ou só com voz pela internet, o adulto é avisado', async ({ page }) => {
+  await page.addInitScript(() => {
+    const online = [{ name: 'pt online', lang: 'pt-BR', localService: false, voiceURI: 'pt' }];
+    window.speechSynthesis.getVoices = () => online as SpeechSynthesisVoice[];
+  });
+  await page.goto('/');
+  await openSettings(page);
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'só funcionam com internet' }),
+  ).toBeVisible();
+  await expect(page.getByText('Acesso Guiado').first()).toBeVisible();
+  await expect(page.getByText(/Instalar no aparelho|Para instalar/)).toBeVisible();
+});

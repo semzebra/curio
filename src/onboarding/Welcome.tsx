@@ -22,7 +22,7 @@ export function Welcome({ onDone }: Props) {
             aparelho.
           </p>
           <button type="button" className="primary" onClick={() => setStep('grid')}>
-            Preparar o tablet
+            Preparar o aparelho
           </button>
           <button type="button" className="link" onClick={() => onDone(null)}>
             Experimentar antes
