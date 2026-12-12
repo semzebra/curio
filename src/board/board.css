@@ -144,14 +144,14 @@
   border-radius: 24px;
   background: transparent;
 }
-.board-screen[data-portrait='true'] .grid {
+.board-screen[data-layout='portrait'] .grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(5, minmax(0, 1fr));
 }
-.board-screen[data-portrait='true'] .bar {
+.board-screen[data-layout='portrait'] .bar {
   height: 136px;
 }
-.board-screen[data-portrait='true'] .cell span {
+.board-screen[data-layout='portrait'] .cell span {
   font-size: clamp(14px, 2.9vw, 23px);
 }
 .grid {
@@ -302,4 +302,119 @@
 .control.menu-button[data-pressing='true'] {
   outline: 8px solid color-mix(in srgb, var(--ink) 20%, transparent);
   animation: hold var(--hold) linear forwards;
+}
+
+/* celular em pé: frase no alto, figuras no meio, controles embaixo, onde o polegar alcança */
+.board-screen[data-layout='phone-portrait'] {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: 76px minmax(0, 1fr) 68px;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+}
+.board-screen[data-layout='phone-portrait'] .bar {
+  display: contents;
+}
+.board-screen[data-layout='phone-portrait'] .sentence-box {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.board-screen[data-layout='phone-portrait'] .grid {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.board-screen[data-layout='phone-portrait'] .control {
+  grid-row: 3;
+  width: auto;
+  min-width: 0;
+  border-radius: 20px;
+}
+.board-screen[data-layout='phone-portrait'] .control.speak {
+  grid-column: -3 / -1;
+  width: auto;
+  flex-direction: row;
+  gap: 8px;
+}
+.board-screen[data-layout='phone-portrait'] .control.menu-button {
+  width: auto;
+  border-width: 3px;
+}
+.board-screen[data-layout='phone-portrait'] .control.menu-button span {
+  display: none;
+}
+.board-screen[data-layout='phone-portrait'] .control.menu-button img {
+  width: auto;
+  height: 100%;
+  flex: none;
+}
+.board-screen[data-layout='phone-portrait'] .control svg {
+  width: 40px;
+  height: 40px;
+}
+.board-screen[data-layout='phone-portrait'] .sentence li {
+  flex-basis: 76px;
+}
+.board-screen[data-layout='phone-portrait'] .sentence span {
+  font-size: 12px;
+}
+.board-screen[data-layout='phone-portrait'] .cell {
+  border-width: 3px;
+  border-radius: 18px;
+  padding: 6px 2px;
+}
+.board-screen[data-layout='phone-portrait'] .cell span {
+  font-size: 13px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* celular deitado: a altura é pouca; a barra encolhe e os controles ficam só com o ícone */
+.board-screen[data-layout='phone-landscape'] {
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(22px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.board-screen[data-layout='phone-landscape'] .bar {
+  height: 68px;
+  gap: 8px;
+}
+.board-screen[data-layout='phone-landscape'] .control,
+.board-screen[data-layout='phone-landscape'] .control.menu-button,
+.board-screen[data-layout='phone-landscape'] .control.speak {
+  width: 68px;
+  border-radius: 18px;
+  padding: 6px;
+}
+.board-screen[data-layout='phone-landscape'] .control.menu-button {
+  border-width: 3px;
+}
+.board-screen[data-layout='phone-landscape'] .control.menu-button span,
+.board-screen[data-layout='phone-landscape'] .control.speak span {
+  display: none;
+}
+.board-screen[data-layout='phone-landscape'] .control svg {
+  width: 36px;
+  height: 36px;
+}
+.board-screen[data-layout='phone-landscape'] .sentence li {
+  flex-basis: 84px;
+}
+.board-screen[data-layout='phone-landscape'] .sentence span {
+  font-size: 12px;
+}
+.board-screen[data-layout='phone-landscape'] .grid {
+  gap: 8px;
+}
+.board-screen[data-layout='phone-landscape'] .cell {
+  border-width: 3px;
+  border-radius: 16px;
+  padding: 4px 2px;
+  gap: 2px;
+}
+.board-screen[data-layout='phone-landscape'] .cell span {
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }

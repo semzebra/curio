@@ -102,7 +102,7 @@ test('quem usava a v0.1 com 18 figuras continua com 18', async ({ browser }) => 
   await expect(page.locator('.grid .cell')).toHaveCount(18);
 });
 
-test('cabe na tela sem rolar, em tablets menores e em pé', async ({ page }) => {
+test('cabe na tela sem rolar, em celulares, tablets menores e em pé', async ({ page }) => {
   await openSettings(page);
   await page.getByLabel('Todas: 18 figuras').check();
   await button(page, 'Voltar à criança').click();
@@ -112,9 +112,20 @@ test('cabe na tela sem rolar, em tablets menores e em pé', async ({ page }) => 
     [960, 600],
     [800, 1280],
     [600, 960],
+    // celulares: em pé e deitados, do mais estreito ao mais comprido
+    [360, 640],
+    [360, 800],
+    [412, 915],
+    [640, 360],
+    [800, 360],
+    [915, 412],
   ]) {
     await page.setViewportSize({ width, height });
     await expect(page.locator('.grid .cell')).toHaveCount(18);
+    // a prancha troca de layout quando a tela muda; espera ela se acomodar
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
     const outside = await page.evaluate(() => {
       const parts = [...document.querySelectorAll('.grid .cell, .bar button, .cell span')];
       return parts
@@ -129,5 +140,15 @@ test('cabe na tela sem rolar, em tablets menores e em pé', async ({ page }) => 
         .map((el) => el.textContent);
     });
     expect(outside, `${width}x${height}`).toEqual([]);
+    // alvo de toque para uma criança pequena: nada abaixo de 56 px
+    const tooSmall = await page.evaluate(() =>
+      [...document.querySelectorAll('.grid .cell, .bar button')]
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width < 56 || r.height < 56;
+        })
+        .map((el) => el.getAttribute('aria-label')),
+    );
+    expect(tooSmall, `${width}x${height} pequenos`).toEqual([]);
   }
 });

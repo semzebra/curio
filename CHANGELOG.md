@@ -2,6 +2,12 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## Não lançado
+
+### Adicionado
+
+- Layout para celular, em pé e deitado: figuras maiores, controles ao alcance do polegar e nenhum alvo de toque abaixo de 56 px.
+
 ## 0.2.0
 
 Primeira versão pública.
