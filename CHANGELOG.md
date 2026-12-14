@@ -25,6 +25,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Mudado
 
+- Compartilhar a prancha com outra pessoa da família: o botão "Enviar cópia" (onde o aparelho tem compartilhamento) abre o WhatsApp, o e-mail ou o Drive direto, sem procurar o arquivo. O nome do arquivo leva data e hora, e Restaurar mostra a data e a hora da cópia. Antes de trocar o conteúdo, o app avisa se o aparelho tem mudanças que ainda não estão em nenhuma cópia, ou se a cópia é mais antiga que a última mudança feita ali.
 - Celulares grandes (como o Galaxy S24 FE no navegador, 412×780) passam a ter 3 colunas largas em vez de 4 espremidas com cara de tablet: a prancha agora prefere figuras mais largas quando o ganho de altura é o mesmo.
 - Menos peso: o app deixa de baixar a fonte `latin-ext` (cerca de 160 KB), que o português não usa. Todos os caracteres do app continuam na fonte; só três símbolos decorativos usam a fonte do aparelho, como antes.
 - Cadeado da prancha com mais contraste, e "barulho" com desenho próprio (criança tapando os ouvidos), que não se confunde mais com o pedido "quero o fone".

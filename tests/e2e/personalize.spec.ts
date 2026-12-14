@@ -349,3 +349,59 @@ test('Ajustes mostra os problemas registrados e deixa apagar', async ({ page }) 
   await button(page, 'Apagar registro').click();
   await expect(page.getByText('Nenhum problema registrado.')).toBeVisible();
 });
+
+test('enviar cópia abre o compartilhamento e conta como cópia guardada', async ({ page }) => {
+  await recordSpeech(page);
+  await page.addInitScript(() => {
+    const shared: { name: string; size: number }[] = [];
+    Object.assign(window, { shared });
+    navigator.canShare = () => true;
+    navigator.share = async (data) => {
+      for (const file of data?.files ?? []) shared.push({ name: file.name, size: file.size });
+    };
+  });
+  await page.goto('/');
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await button(page, 'Esconder quero').click();
+  await menu(page, 'Início');
+  await expect(page.getByText(/ainda não estão em nenhuma cópia/)).toBeVisible();
+  await button(page, 'Enviar cópia').click();
+  await expect(page.getByText(/Cópia enviada/)).toBeVisible();
+  await expect(page.getByText(/ainda não estão em nenhuma cópia/)).toBeHidden();
+  const shared = await page.evaluate(
+    () => (window as unknown as { shared: { name: string; size: number }[] }).shared,
+  );
+  expect(shared).toHaveLength(1);
+  expect(shared[0].name).toMatch(/^curio-\d{4}-\d{2}-\d{2}-\d{4}\.curio\.json$/);
+  expect(shared[0].size).toBeGreaterThan(1000);
+});
+
+test('sem compartilhamento no aparelho, só há Salvar cópia', async ({ page }) => {
+  await recordSpeech(page);
+  await page.addInitScript(() => Object.assign(navigator, { canShare: undefined }));
+  await page.goto('/');
+  await openAdult(page);
+  await expect(button(page, 'Salvar cópia')).toBeVisible();
+  await expect(button(page, 'Enviar cópia')).toBeHidden();
+});
+
+test('restaurar avisa quando o aparelho tem mudanças fora de qualquer cópia', async ({ page }) => {
+  await recordSpeech(page);
+  await page.goto('/');
+  await openAdult(page);
+  const download = page.waitForEvent('download');
+  await button(page, 'Salvar cópia').click();
+  const file = await download;
+  const path = await file.path();
+  await menu(page, 'Prancha');
+  await button(page, 'Esconder quero').click();
+  await menu(page, 'Início');
+  let question = '';
+  page.once('dialog', (dialog) => {
+    question = dialog.message();
+    void dialog.dismiss();
+  });
+  await page.locator('input[type=file]').setInputFiles(path);
+  await expect.poll(() => question).toContain('serão perdidas');
+});

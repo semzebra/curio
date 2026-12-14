@@ -7,6 +7,13 @@ import { AdultShell, type AdultPage } from '../adult/AdultShell';
 import { BoardEditor } from '../adult/BoardEditor';
 import { FigureEditor } from '../adult/FigureEditor';
 import { Gate } from '../adult/Gate';
+import {
+  backupFileName,
+  canShareBackup,
+  formatDate,
+  restoreQuestion,
+  shareableFile,
+} from '../adult/backupInfo';
 import { Home, type Shortcut } from '../adult/Home';
 import { PrintPage } from '../adult/PrintPage';
 import { ProgressPage } from '../adult/ProgressPage';
@@ -125,30 +132,53 @@ export function App() {
   const commit = (next: Library) =>
     void store.commit(next).catch(() => setMessage('Não foi possível salvar.'));
 
-  async function saveBackup() {
+  async function makeBackup() {
+    const at = Date.now();
     const text = await encodeBackup(
       library,
       settings,
       Object.entries(media).map(([id, file]) => ({ id, blob: file.blob })),
-      Date.now(),
+      at,
       routine,
       calm,
     );
+    return { text, name: backupFileName(at) };
+  }
+
+  async function saveBackup() {
+    const { text, name } = await makeBackup();
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    link.download = `curio-${new Date().toLocaleDateString('sv')}.curio.json`;
+    link.download = name;
     link.click();
     URL.revokeObjectURL(link.href);
     await store.markBackup(Date.now());
-    setMessage('Cópia salva nos downloads. Ela contém as fotos e vozes: guarde com cuidado.');
+    setMessage(
+      `Cópia salva nos downloads (${name}). Ela tem as fotos e vozes: guarde com cuidado.`,
+    );
+  }
+
+  /** Abre o compartilhamento do celular (WhatsApp, e-mail, Drive); sem ele, salva nos downloads. */
+  async function shareBackup() {
+    const { text, name } = await makeBackup();
+    const file = shareableFile(text, name);
+    if (!file) return saveBackup();
+    try {
+      await navigator.share({ files: [file], title: 'Cópia do Curió' });
+    } catch (error) {
+      // desistir da janela de compartilhar não é erro
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      return saveBackup();
+    }
+    await store.markBackup(Date.now());
+    setMessage('Cópia enviada. Ela tem as fotos e vozes: mande só a quem cuida da criança.');
   }
 
   async function restore(file: File) {
     try {
       const backup = decodeBackup(await file.text());
-      const date = new Date(backup.createdAt).toLocaleDateString('pt-BR');
-      if (!window.confirm(`Trocar as figuras e vozes deste aparelho pela cópia de ${date}?`))
-        return;
+      const date = formatDate(backup.createdAt);
+      if (!window.confirm(restoreQuestion(dates, backup.createdAt))) return;
       await store.restore(backup.library, backup.media, backup.createdAt);
       change(backup.settings);
       changeRoutine(backup.routine);
@@ -278,6 +308,7 @@ export function App() {
             message={message}
             onShortcut={shortcut}
             onSaveBackup={() => void saveBackup()}
+            onShareBackup={canShareBackup() ? () => void shareBackup() : undefined}
             onRestore={(file) => void restore(file)}
           />
         ) : page === 'board' ? (
