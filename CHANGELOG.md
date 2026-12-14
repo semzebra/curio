@@ -25,6 +25,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ### Mudado
 
+- Celulares grandes (como o Galaxy S24 FE no navegador, 412×780) passam a ter 3 colunas largas em vez de 4 espremidas com cara de tablet: a prancha agora prefere figuras mais largas quando o ganho de altura é o mesmo.
 - Menos peso: o app deixa de baixar a fonte `latin-ext` (cerca de 160 KB), que o português não usa. Todos os caracteres do app continuam na fonte; só três símbolos decorativos usam a fonte do aparelho, como antes.
 - Cadeado da prancha com mais contraste, e "barulho" com desenho próprio (criança tapando os ouvidos), que não se confunde mais com o pedido "quero o fone".
 - Onde dói: as áreas do corpo ficaram maiores e se encostam sem se sobrepor, para o toque no celular deitado.

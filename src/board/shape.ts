@@ -13,8 +13,12 @@ const ORDERS: Record<number, (number | null)[]> = {
   3: [0, 1, 2, 6, 7, 8, 12, 13, 14, 3, 9, 15, 4, 10, 16, 5, 11, 17],
 };
 
-/** Abaixo desta largura, rótulos como “brinquedos” não cabem inteiros. */
-const COMFORT_WIDTH = 90;
+/**
+ * Abaixo desta largura, rótulos como “brinquedos” não cabem inteiros e a prancha
+ * parece espremida. Com 90, um celular grande (412×780, como o Galaxy S24 FE no
+ * Chrome) ficava com 4 colunas de 91 px; com 110 ele prefere 3, mais largas.
+ */
+const COMFORT_WIDTH = 110;
 
 export type Shape = {
   columns: number;
