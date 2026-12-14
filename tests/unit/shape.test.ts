@@ -9,6 +9,9 @@ describe('chooseShape', () => {
     ['celular em pé', 360, 800, 3, true],
     ['celular pequeno em pé', 360, 640, 3, true],
     ['celular grande em pé', 412, 915, 3, true],
+    ['celular grande no navegador (S24 FE)', 412, 780, 3, true],
+    ['celular grande, janela mais alta', 390, 844, 3, true],
+    ['celular grande com barra', 480, 900, 3, true],
     ['celular deitado', 800, 360, 6, false],
     ['celular curto deitado', 640, 360, 6, false],
   ])('%s (%i×%i)', (_name, width, height, columns, stacked) => {
