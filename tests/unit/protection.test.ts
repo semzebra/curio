@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { backupMegabytes, backupReminder } from '../../src/adult/backupInfo';
+import {
+  backupFileName,
+  backupMegabytes,
+  backupReminder,
+  restoreQuestion,
+} from '../../src/adult/backupInfo';
 import { clearErrors, errorsAsText, loadErrors, logError } from '../../src/data/errors';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -50,5 +55,26 @@ describe('registro de erros', () => {
   it('um armazenamento corrompido não quebra nada', () => {
     localStorage.setItem('curio:errors', '{não é json');
     expect(loadErrors()).toEqual([]);
+  });
+});
+
+describe('compartilhar a cópia com outra pessoa', () => {
+  const at = new Date(2026, 11, 14, 9, 5).getTime();
+  it('o nome do arquivo leva data e hora', () => {
+    expect(backupFileName(at)).toBe('curio-2026-12-14-0905.curio.json');
+  });
+  it('restaurar sem mudanças soltas pergunta só pela cópia', () => {
+    const question = restoreQuestion({ changedAt: at - 1000, backupAt: at - 500 }, at);
+    expect(question).toContain('pela cópia de');
+    expect(question).not.toContain('Atenção');
+    expect(question).not.toContain('mais antiga');
+  });
+  it('avisa quando o aparelho tem mudanças que ainda não estão em cópia nenhuma', () => {
+    expect(restoreQuestion({ changedAt: at }, at + 1000)).toContain('serão perdidas');
+  });
+  it('avisa quando a cópia é mais antiga que a última mudança daqui', () => {
+    const question = restoreQuestion({ changedAt: at, backupAt: at }, at - 86_400_000);
+    expect(question).toContain('mais antiga');
+    expect(question).not.toContain('serão perdidas');
   });
 });

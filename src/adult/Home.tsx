@@ -21,12 +21,21 @@ type Props = {
   dates: BackupDates;
   onShortcut: (shortcut: Shortcut) => void;
   onSaveBackup: () => void;
+  /** só existe quando o aparelho tem compartilhamento (celular, tablet) */
+  onShareBackup?: () => void;
   onRestore: (file: File) => void;
   message: string;
 };
 
 /** Mockup 18. */
-export function Home({ dates, onShortcut, onSaveBackup, onRestore, message }: Props) {
+export function Home({
+  dates,
+  onShortcut,
+  onSaveBackup,
+  onShareBackup,
+  onRestore,
+  message,
+}: Props) {
   const { library, src, settings, media } = useChild();
   const { status: voiceState } = useVoice(settings.voiceURI);
   const size = backupMegabytes(Object.values(media).map((file) => file.blob));
@@ -65,6 +74,11 @@ export function Home({ dates, onShortcut, onSaveBackup, onRestore, message }: Pr
           <h2>Cópia de segurança</h2>
           <p>Suas figuras e vozes ficam só neste aparelho. Guarde uma cópia em outro lugar.</p>
           <p className="muted">
+            Para outra pessoa da família usar a mesma prancha: aqui, toque em Enviar cópia; no outro
+            aparelho, em Restaurar cópia. Restaurar troca tudo o que está lá, então combinem quem
+            edita.
+          </p>
+          <p className="muted">
             Última cópia: {dates.backupAt ? formatDate(dates.backupAt) : 'nenhuma ainda'}
           </p>
           {needsBackup(dates) && (
@@ -82,6 +96,11 @@ export function Home({ dates, onShortcut, onSaveBackup, onRestore, message }: Pr
             </p>
           )}
           <div className="row">
+            {onShareBackup && (
+              <button type="button" className="outline" onClick={onShareBackup}>
+                Enviar cópia
+              </button>
+            )}
             <button type="button" className="outline" onClick={onSaveBackup}>
               Salvar cópia
             </button>
