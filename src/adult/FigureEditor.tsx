@@ -16,20 +16,18 @@ import { say } from '../speech/say';
 import { useVoice } from '../speech/useVoice';
 import { useChild } from '../ui/context';
 import { PhotoCrop } from './PhotoCrop';
+import { DRAWINGS } from './drawings';
 import { PicturePicker } from './PicturePicker';
 
 const MAX_RECORDING_MS = 8000;
-
-/** todos os desenhos que acompanham o app */
-const DRAWINGS = Object.keys(import.meta.glob('/public/symbols/*.svg'))
-  .map((path) => path.split('/').pop()!.replace('.svg', ''))
-  .map((symbol) => ({ id: symbol, symbol, label: symbol.replaceAll('-', ' ') }));
 
 type Props = {
   boardId: string;
   index: number;
   /** criar uma pasta nova neste espaço */
   newFolder?: boolean;
+  /** nome e desenho já escolhidos, vindos da busca */
+  initial?: { label: string; symbol: string };
   onCommit: (library: Library, media: Media[]) => Promise<void>;
   onClose: () => void;
 };
@@ -37,7 +35,7 @@ type Props = {
 type Added = { blob: Blob; url: string };
 
 /** Mockup 20: imagem, nome, como falar, voz e cor, com a prévia ao lado. */
-export function FigureEditor({ boardId, index, newFolder, onCommit, onClose }: Props) {
+export function FigureEditor({ boardId, index, newFolder, initial, onCommit, onClose }: Props) {
   const { library, media, settings } = useChild();
   const { voice } = useVoice(settings.voiceURI);
   const id = library.boards[boardId].cells.flat()[index];
@@ -54,8 +52,8 @@ export function FigureEditor({ boardId, index, newFolder, onCommit, onClose }: P
           }
         : {
             id: `custom-${crypto.randomUUID()}`,
-            label: '',
-            symbol: 'curio',
+            label: initial?.label ?? '',
+            symbol: initial?.symbol ?? 'curio',
             wordClass: 'noun',
           }),
   );

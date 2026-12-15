@@ -330,6 +330,95 @@ export function addMoreThings(library: Library, figureId: string): Library {
   };
 }
 
+/** Texto sem acento nem maiúscula, para comparar o que a pessoa digitou. */
+export const normalizeText = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .trim();
+
+export type SearchHit = {
+  id: string;
+  label: string;
+  /** a primeira prancha em que a figura aparece */
+  boardId: string;
+  /** nomes do caminho: Início, Comidas, … */
+  path: string[];
+  /** a figura em si está escondida */
+  hidden: boolean;
+  /** pastas do caminho que estão escondidas */
+  hiddenFolders: string[];
+};
+
+/** Os botões das pastas que levam da prancha inicial até esta prancha. */
+function folderButtonsTo(library: Library, boardId: string): string[] {
+  const path = walk(library).find((item) => item.id === boardId)?.path ?? [];
+  return path.slice(1).flatMap((id, i) => {
+    const folder = cellsOf(library, path[i]).find(
+      (cell) => cell && library.buttons[cell]?.opens === id,
+    );
+    return folder ? [folder] : [];
+  });
+}
+
+/** Procura por nome ou texto falado, sem diferenciar acento nem maiúscula. */
+export function searchLibrary(library: Library, query: string): SearchHit[] {
+  const wanted = normalizeText(query);
+  if (!wanted) return [];
+  const boards = walk(library);
+  const hidden = new Set(library.hidden);
+  return Object.values(library.buttons).flatMap((button) => {
+    const text = `${normalizeText(button.label)} ${normalizeText(button.speech ?? '')}`;
+    if (!text.includes(wanted)) return [];
+    const where = boards.find((item) => cellsOf(library, item.id).includes(button.id));
+    if (!where) return [];
+    return [
+      {
+        id: button.id,
+        label: button.label,
+        boardId: where.id,
+        path: boardPath(library, where.id).map((step) => step.name),
+        hidden: hidden.has(button.id),
+        hiddenFolders: folderButtonsTo(library, where.id).filter((id) => hidden.has(id)),
+      },
+    ];
+  });
+}
+
+/** Mostra a figura e as pastas escondidas do caminho até ela. */
+export function revealFigure(library: Library, id: string): Library {
+  const hit = searchLibrary(library, library.buttons[id]?.label ?? '').find((h) => h.id === id);
+  if (!hit) return library;
+  const gone = new Set([id, ...hit.hiddenFolders]);
+  return { ...library, hidden: library.hidden.filter((other) => !gone.has(other)) };
+}
+
+/** Primeiro espaço vazio da prancha, ou -1 se estiver cheia. Nunca empurra figuras. */
+export const firstFree = (library: Library, boardId: string) =>
+  cellsOf(library, boardId).indexOf(null);
+
+/** Pranchas com pelo menos um espaço vazio, em árvore. */
+export const boardsWithRoom = (library: Library) =>
+  boardTree(library).filter((item) => firstFree(library, item.id) >= 0);
+
+/**
+ * A pasta que combina com um desenho: a do vocabulário original que traz esse
+ * desenho, se a família ainda a tem; senão "Mais coisas", ou a prancha inicial.
+ */
+export function suggestFolder(library: Library, symbol: string): string {
+  for (const [boardId, board] of Object.entries(vocabulary.boards)) {
+    const core = boardId === vocabulary.home ? new Set<string>() : sharedOriginals;
+    const found = board.cells
+      .flat()
+      .some((id) => id && !core.has(id) && vocabulary.buttons[id]?.symbol === symbol);
+    if (found && library.boards[boardId] && boardId !== library.home) return boardId;
+  }
+  return library.boards[MORE_THINGS.board] ? MORE_THINGS.board : library.home;
+}
+
+const sharedOriginals = sharedIds({ ...vocabulary, hidden: [] });
+
 /** Por que a figura não pode ser tirada agora; `null` quando pode. */
 export function removeBlocker(library: Library, id: string): string | null {
   const opens = library.buttons[id]?.opens;

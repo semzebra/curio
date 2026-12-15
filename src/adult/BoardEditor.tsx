@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   addMoreThings,
   boardPath,
@@ -28,10 +28,20 @@ type Props = {
   onUndo: () => void;
   canUndo: boolean;
   onFigure: (index: number, folder?: boolean) => void;
+  /** busca de palavras, logo abaixo do título */
+  search?: ReactNode;
 };
 
 /** Mockup 19, com mover e desfazer. */
-export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFigure }: Props) {
+export function BoardEditor({
+  boardId,
+  onBoard,
+  onCommit,
+  onUndo,
+  canUndo,
+  onFigure,
+  search,
+}: Props) {
   const { library, src } = useChild();
   const [selected, setSelected] = useState<number>();
   const [several, setSeveral] = useState(false);
@@ -214,6 +224,7 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
           </button>
         </div>
       </div>
+      {search}
       <nav className="path" aria-label="Onde você está">
         {boardPath(library, boardId).map((step, i, all) => (
           <span key={step.id}>
