@@ -5,6 +5,9 @@ import { Match } from '../activities/Match';
 import { Sing } from '../activities/Sing';
 import { AdultShell, type AdultPage } from '../adult/AdultShell';
 import { BoardEditor } from '../adult/BoardEditor';
+import { BoardSearch } from '../adult/BoardSearch';
+import { ExchangePage } from '../adult/ExchangePage';
+import { ThemesPage } from '../adult/ThemesPage';
 import { FigureEditor } from '../adult/FigureEditor';
 import { Gate } from '../adult/Gate';
 import {
@@ -79,9 +82,15 @@ export function App() {
     page: 'home',
     from: 'board',
   });
-  const [editing, setEditing] = useState({ boardId: '', index: 0 });
+  const [editing, setEditing] = useState<{
+    boardId: string;
+    index: number;
+    folder: boolean;
+    initial?: { label: string; symbol: string };
+  }>({ boardId: '', index: 0, folder: false });
   const [sentence, setSentence] = useState<Sentence>([]);
   const [message, setMessage] = useState('');
+  const [sub, setSub] = useState<'themes' | 'exchange'>();
 
   if (!store.state)
     return (
@@ -196,7 +205,11 @@ export function App() {
     const order = [boardId, ...Object.keys(library.boards)];
     const target = order.find((b) => library.boards[b].cells.flat().includes(null));
     if (!target) return setPage('board');
-    setEditing({ boardId: target, index: library.boards[target].cells.flat().indexOf(null) });
+    setEditing({
+      boardId: target,
+      index: library.boards[target].cells.flat().indexOf(null),
+      folder: false,
+    });
     setPage('board');
     go('figure');
   }
@@ -290,6 +303,7 @@ export function App() {
         onChildMode={toBoard}
         onPage={(next) => {
           setMessage('');
+          setSub(undefined);
           setPage(next);
           go('adult');
         }}
@@ -299,6 +313,8 @@ export function App() {
             key={`${boardId}-${editing.index}`}
             boardId={boardId}
             index={editing.index}
+            newFolder={editing.folder}
+            initial={editing.initial}
             onCommit={(next, added) => store.commit(next, added)}
             onClose={() => go('adult')}
           />
@@ -311,17 +327,50 @@ export function App() {
             onShareBackup={canShareBackup() ? () => void shareBackup() : undefined}
             onRestore={(file) => void restore(file)}
           />
-        ) : page === 'board' ? (
-          <BoardEditor
-            boardId={boardId}
-            onBoard={(id) => setEditing({ boardId: id, index: 0 })}
+        ) : page === 'board' && sub === 'exchange' ? (
+          <ExchangePage
+            onCommit={(next, added) =>
+              void store.commit(next, added).catch(() => setMessage('Não foi possível salvar.'))
+            }
+            onUndo={() => void store.undo()}
+            canUndo={history.length > 0}
+            onBack={() => setSub(undefined)}
+          />
+        ) : page === 'board' && sub === 'themes' ? (
+          <ThemesPage
             onCommit={commit}
             onUndo={() => void store.undo()}
             canUndo={history.length > 0}
-            onFigure={(index) => {
-              setEditing({ boardId, index });
+            onOpenBoard={(id) => {
+              setEditing({ boardId: id, index: 0, folder: false });
+              setSub(undefined);
+            }}
+            onBack={() => setSub(undefined)}
+            onAddMoreThings={() => setSub(undefined)}
+          />
+        ) : page === 'board' ? (
+          <BoardEditor
+            onThemes={() => setSub('themes')}
+            onExchange={() => setSub('exchange')}
+            boardId={boardId}
+            onBoard={(id) => setEditing({ boardId: id, index: 0, folder: false })}
+            onCommit={commit}
+            onUndo={() => void store.undo()}
+            canUndo={history.length > 0}
+            onFigure={(index, folder = false) => {
+              setEditing({ boardId, index, folder });
               go('figure');
             }}
+            search={
+              <BoardSearch
+                onCommit={commit}
+                onBoard={(id) => setEditing({ boardId: id, index: 0, folder: false })}
+                onNewFigure={(target, index, initial) => {
+                  setEditing({ boardId: target, index, folder: false, initial });
+                  go('figure');
+                }}
+              />
+            }
           />
         ) : page === 'routine' ? (
           <RoutinePage

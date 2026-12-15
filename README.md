@@ -37,7 +37,7 @@ família, terapeuta ou escola pode usar, copiar e melhorar.
 - **Rotina e calma:** meu dia, primeiro e depois, temporizador, sentimentos, onde dói.
 - **Brincar:** cadê?, iguais e canta comigo.
 - **Família:** esconder e mover figuras sem bagunçar a prancha, criar figuras com foto e voz própria,
-  salvar e restaurar cópia de segurança.
+  salvar e restaurar cópia de segurança, criar pastas, adicionar temas prontos (Animais e Escola) e trocar pranchas em Open Board Format (`.obz`).
 
 | Atividades | Primeiro e depois | Sentimentos |
 |---|---|---|
@@ -84,7 +84,7 @@ npm run dev
 | `npm run check` | formatação, tipos, testes e navegador: o mesmo que o CI roda |
 | `npm run format` | formata o código |
 
-React, TypeScript, Vite, Dexie (IndexedDB) e `vite-plugin-pwa`; testes com Vitest e Playwright.
+React, TypeScript, Vite, Dexie (IndexedDB), `fflate` (zip do `.obz`) e `vite-plugin-pwa`; testes com Vitest e Playwright.
 
 ```
 src/board        prancha e frase          src/data    vocabulário, banco, cópia de segurança

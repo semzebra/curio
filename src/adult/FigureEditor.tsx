@@ -1,24 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Media } from '../data/db';
-import { canRemove, removeButton, saveButton, WORD_CLASSES, type Library } from '../data/library';
+import {
+  canRemove,
+  createFolder,
+  removeButton,
+  renameFolder,
+  saveButton,
+  setFolderDrawing,
+  WORD_CLASSES,
+  type Library,
+} from '../data/library';
 import type { BoardButton } from '../data/vocabulary';
 import { startRecording, type Recording } from '../speech/record';
 import { say } from '../speech/say';
 import { useVoice } from '../speech/useVoice';
 import { useChild } from '../ui/context';
 import { PhotoCrop } from './PhotoCrop';
+import { DRAWINGS } from './drawings';
 import { PicturePicker } from './PicturePicker';
 
 const MAX_RECORDING_MS = 8000;
 
-/** todos os desenhos que acompanham o app */
-const DRAWINGS = Object.keys(import.meta.glob('/public/symbols/*.svg'))
-  .map((path) => path.split('/').pop()!.replace('.svg', ''))
-  .map((symbol) => ({ id: symbol, symbol, label: symbol.replaceAll('-', ' ') }));
-
 type Props = {
   boardId: string;
   index: number;
+  /** criar uma pasta nova neste espaço */
+  newFolder?: boolean;
+  /** nome e desenho já escolhidos, vindos da busca */
+  initial?: { label: string; symbol: string };
   onCommit: (library: Library, media: Media[]) => Promise<void>;
   onClose: () => void;
 };
@@ -26,19 +35,27 @@ type Props = {
 type Added = { blob: Blob; url: string };
 
 /** Mockup 20: imagem, nome, como falar, voz e cor, com a prévia ao lado. */
-export function FigureEditor({ boardId, index, onCommit, onClose }: Props) {
+export function FigureEditor({ boardId, index, newFolder, initial, onCommit, onClose }: Props) {
   const { library, media, settings } = useChild();
   const { voice } = useVoice(settings.voiceURI);
   const id = library.boards[boardId].cells.flat()[index];
   const original = id ? library.buttons[id] : undefined;
   const [draft, setDraft] = useState<BoardButton>(
     () =>
-      original ?? {
-        id: `custom-${crypto.randomUUID()}`,
-        label: '',
-        symbol: 'curio',
-        wordClass: 'noun',
-      },
+      original ??
+      (newFolder
+        ? {
+            id: `custom-${crypto.randomUUID()}`,
+            label: '',
+            symbol: 'comidas',
+            wordClass: 'folder',
+          }
+        : {
+            id: `custom-${crypto.randomUUID()}`,
+            label: initial?.label ?? '',
+            symbol: initial?.symbol ?? 'curio',
+            wordClass: 'noun',
+          }),
   );
   const [photo, setPhoto] = useState<Added>();
   const [voiceFile, setVoiceFile] = useState<Added>();
@@ -104,6 +121,14 @@ export function FigureEditor({ boardId, index, onCommit, onClose }: Props) {
     const added: Media[] = [];
     if (photo && button.image) added.push({ id: button.image, blob: photo.blob });
     if (voiceFile && button.audio) added.push({ id: button.audio, blob: voiceFile.blob });
+    if (button.wordClass === 'folder') {
+      const drawing = { symbol: button.symbol, image: button.image };
+      const next = original
+        ? setFolderDrawing(renameFolder(library, original.id, label), original.id, drawing)
+        : createFolder(library, { boardId, index }, { id: button.id, label, ...drawing });
+      if (next === library) return setError('Não foi possível criar a pasta aqui.');
+      return void commit(next, added);
+    }
     void commit(saveButton(library, button, boardId, index), added);
   }
 
@@ -127,7 +152,13 @@ export function FigureEditor({ boardId, index, onCommit, onClose }: Props) {
   return (
     <div className="figure-editor">
       <div className="fields">
-        <h1>{original ? `Editar “${original.label}”` : 'Nova figura'}</h1>
+        <h1>
+          {original
+            ? `Editar ${folder ? 'a pasta ' : ''}“${original.label}”`
+            : folder
+              ? 'Nova pasta'
+              : 'Nova figura'}
+        </h1>
         <div className="field">
           <span>Imagem</span>
           <div className="row">
@@ -146,56 +177,60 @@ export function FigureEditor({ boardId, index, onCommit, onClose }: Props) {
             onChange={(e) => set({ label: e.target.value })}
           />
         </label>
-        <label className="field">
-          Como a voz deve falar
-          <input
-            value={draft.speech ?? ''}
-            placeholder={draft.label || 'igual ao nome'}
-            maxLength={120}
-            onChange={(e) => set({ speech: e.target.value })}
-          />
-        </label>
-        <div className="field">
-          <span>Voz {audio ? '· usando a sua gravação' : '· voz do aparelho'}</span>
-          <div className="row">
-            <button
-              type="button"
-              className="outline"
-              disabled={!spoken}
-              onClick={() => say([{ text: spoken }], { voice, rate: settings.rate })}
-            >
-              Ouvir voz do aparelho
-            </button>
-            <button
-              type="button"
-              className="outline record"
-              onClick={() => void (recording ? stop() : record())}
-            >
-              {recording ? 'Parar gravação' : 'Gravar a minha voz'}
-            </button>
-            {audio && !recording && (
-              <>
+        {!folder && (
+          <>
+            <label className="field">
+              Como a voz deve falar
+              <input
+                value={draft.speech ?? ''}
+                placeholder={draft.label || 'igual ao nome'}
+                maxLength={120}
+                onChange={(e) => set({ speech: e.target.value })}
+              />
+            </label>
+            <div className="field">
+              <span>Voz {audio ? '· usando a sua gravação' : '· voz do aparelho'}</span>
+              <div className="row">
                 <button
                   type="button"
                   className="outline"
-                  onClick={() => say([{ text: spoken, audio }])}
+                  disabled={!spoken}
+                  onClick={() => say([{ text: spoken }], { voice, rate: settings.rate })}
                 >
-                  Ouvir gravação
+                  Ouvir voz do aparelho
                 </button>
                 <button
                   type="button"
-                  className="link"
-                  onClick={() => {
-                    setVoiceFile(undefined);
-                    set({ audio: undefined });
-                  }}
+                  className="outline record"
+                  onClick={() => void (recording ? stop() : record())}
                 >
-                  Apagar gravação
+                  {recording ? 'Parar gravação' : 'Gravar a minha voz'}
                 </button>
-              </>
-            )}
-          </div>
-        </div>
+                {audio && !recording && (
+                  <>
+                    <button
+                      type="button"
+                      className="outline"
+                      onClick={() => say([{ text: spoken, audio }])}
+                    >
+                      Ouvir gravação
+                    </button>
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => {
+                        setVoiceFile(undefined);
+                        set({ audio: undefined });
+                      }}
+                    >
+                      Apagar gravação
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </>
+        )}
         {!folder && (
           <div className="field">
             <span>Cor: {WORD_CLASSES.find((c) => c.id === draft.wordClass)?.name}</span>

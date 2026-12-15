@@ -114,7 +114,7 @@ export function saveButton(
 const cellsOf = (library: Library, boardId: string) => library.boards[boardId]?.cells.flat() ?? [];
 
 /** A prancha e todas as que se alcançam abrindo pastas a partir dela. */
-function reachable(library: Library, boardId: string): Set<string> {
+export function reachable(library: Library, boardId: string): Set<string> {
   const seen = new Set<string>();
   const visit = (id: string) => {
     if (seen.has(id) || !library.boards[id]) return;
@@ -128,10 +128,303 @@ function reachable(library: Library, boardId: string): Set<string> {
   return seen;
 }
 
+/** Quantas pastas se pode abrir uma dentro da outra, a partir da prancha inicial. */
+export const MAX_FOLDER_DEPTH = 2;
+
+/** Pranchas na ordem em que se chega a elas (profundidade primeiro), com o caminho de cada uma. */
+function walk(library: Library): { id: string; path: string[] }[] {
+  const seen = new Set<string>();
+  const found: { id: string; path: string[] }[] = [];
+  const visit = (id: string, path: string[]) => {
+    if (seen.has(id) || !library.boards[id]) return;
+    seen.add(id);
+    found.push({ id, path });
+    for (const cell of cellsOf(library, id)) {
+      const opens = cell ? library.buttons[cell]?.opens : undefined;
+      if (opens) visit(opens, [...path, opens]);
+    }
+  };
+  visit(library.home, [library.home]);
+  return found;
+}
+
+/** Caminho da prancha inicial até esta: "Início > Mais coisas > Animais". */
+export function boardPath(library: Library, boardId: string): { id: string; name: string }[] {
+  const path = walk(library).find((item) => item.id === boardId)?.path ?? [library.home];
+  return path.map((id) => ({ id, name: library.boards[id].name }));
+}
+
+/** Todas as pranchas em árvore, com o nível de cada uma (a inicial é 0). */
+export function boardTree(library: Library): { id: string; name: string; depth: number }[] {
+  const items = walk(library).map(({ id, path }) => ({
+    id,
+    name: library.boards[id].name,
+    depth: path.length - 1,
+  }));
+  const reached = new Set(items.map((item) => item.id));
+  const orphans = Object.values(library.boards)
+    .filter((b) => !reached.has(b.id))
+    .map((b) => ({ id: b.id, name: b.name, depth: 1 }));
+  return [...items, ...orphans];
+}
+
+export const depthOf = (library: Library, boardId: string) =>
+  (walk(library).find((item) => item.id === boardId)?.path.length ?? 2) - 1;
+
+/** Quantos níveis de pasta existem abaixo desta prancha. */
+function heightOf(library: Library, boardId: string): number {
+  const below = cellsOf(library, boardId).flatMap((cell) => {
+    const opens = cell ? library.buttons[cell]?.opens : undefined;
+    return opens && opens !== boardId ? [1 + heightOf(library, opens)] : [];
+  });
+  return Math.max(0, ...below);
+}
+
+/** Por que não dá para criar uma pasta nesta prancha; `null` quando dá. */
+export function folderBlocker(library: Library, boardId: string): string | null {
+  return depthOf(library, boardId) >= MAX_FOLDER_DEPTH
+    ? 'Pastas dentro de pastas vão só até o segundo nível.'
+    : null;
+}
+
+/** Posição e id de cada palavra do núcleo, lidos da prancha inicial. */
+export function coreLayout(library: Library): { index: number; id: string }[] {
+  const shared = sharedIds(library);
+  return cellsOf(library, library.home).flatMap((id, index) =>
+    id && shared.has(id) ? [{ index, id }] : [],
+  );
+}
+
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1);
+
+/**
+ * Cria uma pasta no espaço vazio `index` de `boardId`. A prancha nova já traz o
+ * núcleo nas mesmas posições das outras e deixa o resto livre.
+ */
+export function createFolder(
+  library: Library,
+  at: { boardId: string; index: number },
+  folder: { id: string; label: string; symbol: string; image?: string },
+): Library {
+  const flat = cellsOf(library, at.boardId);
+  const label = folder.label.trim();
+  if (!label || flat[at.index] !== null || folderBlocker(library, at.boardId)) return library;
+  const buttonId = `pasta-${folder.id}`;
+  if (library.buttons[buttonId] || library.boards[folder.id]) return library;
+  const cells: (string | null)[] = Array(ROWS * COLUMNS).fill(null);
+  for (const { index, id } of coreLayout(library)) cells[index] = id;
+  flat[at.index] = buttonId;
+  return {
+    ...library,
+    buttons: {
+      ...library.buttons,
+      [buttonId]: {
+        id: buttonId,
+        label,
+        symbol: folder.symbol,
+        wordClass: 'folder',
+        opens: folder.id,
+        ...(folder.image ? { image: folder.image } : {}),
+      },
+    },
+    boards: {
+      ...library.boards,
+      [at.boardId]: { ...library.boards[at.boardId], cells: toRows(flat) },
+      [folder.id]: { id: folder.id, name: capitalize(label), cells: toRows(cells) },
+    },
+  };
+}
+
+/** Troca o nome da pasta, na figura e na prancha dela. */
+export function renameFolder(library: Library, buttonId: string, label: string): Library {
+  const button = library.buttons[buttonId];
+  const name = label.trim();
+  if (!button?.opens || !name || !library.boards[button.opens]) return library;
+  return {
+    ...library,
+    buttons: { ...library.buttons, [buttonId]: { ...button, label: name } },
+    boards: {
+      ...library.boards,
+      [button.opens]: { ...library.boards[button.opens], name: capitalize(name) },
+    },
+  };
+}
+
+/** Troca o desenho (ou a foto) da pasta. */
+export function setFolderDrawing(
+  library: Library,
+  buttonId: string,
+  drawing: { symbol: string; image?: string },
+): Library {
+  const button = library.buttons[buttonId];
+  if (!button?.opens) return library;
+  const { image: _old, ...rest } = button;
+  const next = {
+    ...rest,
+    symbol: drawing.symbol,
+    ...(drawing.image ? { image: drawing.image } : {}),
+  };
+  return { ...library, buttons: { ...library.buttons, [buttonId]: next } };
+}
+
+export const MORE_THINGS = { board: 'mais-coisas', button: 'pasta-mais-coisas' };
+
+/** Só quem não tem a pasta "Mais coisas" pode adicioná-la. */
+export const canAddMoreThings = (library: Library) =>
+  !library.boards[MORE_THINGS.board] &&
+  !library.buttons[MORE_THINGS.button] &&
+  folderBlocker(library, library.home) === null;
+
+/** Figuras da prancha inicial que podem trocar de lugar com a pasta: nunca o núcleo nem pastas. */
+export function moreThingsCandidates(library: Library): string[] {
+  const core = sharedIds(library);
+  return cellsOf(library, library.home).filter(
+    (id): id is string => id !== null && !core.has(id) && !library.buttons[id]?.opens,
+  );
+}
+
+/** A figura sugerida para dar o lugar à pasta: "dormir", se estiver na prancha inicial. */
+export function suggestedForMoreThings(library: Library): string | undefined {
+  const options = moreThingsCandidates(library);
+  return options.includes('dormir') ? 'dormir' : options.at(-1);
+}
+
+/**
+ * Põe a pasta "Mais coisas" no lugar de uma figura da prancha inicial, e a figura
+ * vai para dentro dela. A pasta fica escondida se a figura estava escondida,
+ * para a tela da criança não ganhar nada que a família não tenha escolhido.
+ */
+export function addMoreThings(library: Library, figureId: string): Library {
+  if (!canAddMoreThings(library) || !moreThingsCandidates(library).includes(figureId)) {
+    return library;
+  }
+  const index = cellsOf(library, library.home).indexOf(figureId);
+  const homeCells = cellsOf(library, library.home);
+  homeCells[index] = null;
+  const emptied: Library = {
+    ...library,
+    boards: {
+      ...library.boards,
+      [library.home]: { ...library.boards[library.home], cells: toRows(homeCells) },
+    },
+  };
+  const created = createFolder(
+    emptied,
+    { boardId: library.home, index },
+    { id: MORE_THINGS.board, label: 'mais coisas', symbol: 'mais-coisas' },
+  );
+  if (created === emptied) return library;
+  const core = new Set(coreLayout(library).map((c) => c.index));
+  const inside = cellsOf(created, MORE_THINGS.board);
+  const free = inside.findIndex((cell, i) => cell === null && !core.has(i));
+  inside[free] = figureId;
+  return {
+    ...created,
+    boards: {
+      ...created.boards,
+      [MORE_THINGS.board]: { ...created.boards[MORE_THINGS.board], cells: toRows(inside) },
+    },
+    hidden: library.hidden.includes(figureId)
+      ? [...library.hidden, MORE_THINGS.button]
+      : library.hidden,
+  };
+}
+
+/** Texto sem acento nem maiúscula, para comparar o que a pessoa digitou. */
+export const normalizeText = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .trim();
+
+export type SearchHit = {
+  id: string;
+  label: string;
+  /** a primeira prancha em que a figura aparece */
+  boardId: string;
+  /** nomes do caminho: Início, Comidas, … */
+  path: string[];
+  /** a figura em si está escondida */
+  hidden: boolean;
+  /** pastas do caminho que estão escondidas */
+  hiddenFolders: string[];
+};
+
+/** Os botões das pastas que levam da prancha inicial até esta prancha. */
+function folderButtonsTo(library: Library, boardId: string): string[] {
+  const path = walk(library).find((item) => item.id === boardId)?.path ?? [];
+  return path.slice(1).flatMap((id, i) => {
+    const folder = cellsOf(library, path[i]).find(
+      (cell) => cell && library.buttons[cell]?.opens === id,
+    );
+    return folder ? [folder] : [];
+  });
+}
+
+/** Procura por nome ou texto falado, sem diferenciar acento nem maiúscula. */
+export function searchLibrary(library: Library, query: string): SearchHit[] {
+  const wanted = normalizeText(query);
+  if (!wanted) return [];
+  const boards = walk(library);
+  const hidden = new Set(library.hidden);
+  return Object.values(library.buttons).flatMap((button) => {
+    const text = `${normalizeText(button.label)} ${normalizeText(button.speech ?? '')}`;
+    if (!text.includes(wanted)) return [];
+    const where = boards.find((item) => cellsOf(library, item.id).includes(button.id));
+    if (!where) return [];
+    return [
+      {
+        id: button.id,
+        label: button.label,
+        boardId: where.id,
+        path: boardPath(library, where.id).map((step) => step.name),
+        hidden: hidden.has(button.id),
+        hiddenFolders: folderButtonsTo(library, where.id).filter((id) => hidden.has(id)),
+      },
+    ];
+  });
+}
+
+/** Mostra a figura e as pastas escondidas do caminho até ela. */
+export function revealFigure(library: Library, id: string): Library {
+  const hit = searchLibrary(library, library.buttons[id]?.label ?? '').find((h) => h.id === id);
+  if (!hit) return library;
+  const gone = new Set([id, ...hit.hiddenFolders]);
+  return { ...library, hidden: library.hidden.filter((other) => !gone.has(other)) };
+}
+
+/** Primeiro espaço vazio da prancha, ou -1 se estiver cheia. Nunca empurra figuras. */
+export const firstFree = (library: Library, boardId: string) =>
+  cellsOf(library, boardId).indexOf(null);
+
+/** Pranchas com pelo menos um espaço vazio, em árvore. */
+export const boardsWithRoom = (library: Library) =>
+  boardTree(library).filter((item) => firstFree(library, item.id) >= 0);
+
+/**
+ * A pasta que combina com um desenho: a do vocabulário original que traz esse
+ * desenho, se a família ainda a tem; senão "Mais coisas", ou a prancha inicial.
+ */
+export function suggestFolder(library: Library, symbol: string): string {
+  for (const [boardId, board] of Object.entries(vocabulary.boards)) {
+    const core = boardId === vocabulary.home ? new Set<string>() : sharedOriginals;
+    const found = board.cells
+      .flat()
+      .some((id) => id && !core.has(id) && vocabulary.buttons[id]?.symbol === symbol);
+    if (found && library.boards[boardId] && boardId !== library.home) return boardId;
+  }
+  return library.boards[MORE_THINGS.board] ? MORE_THINGS.board : library.home;
+}
+
+const sharedOriginals = sharedIds({ ...vocabulary, hidden: [] });
+
 /** Por que a figura não pode ser tirada agora; `null` quando pode. */
 export function removeBlocker(library: Library, id: string): string | null {
   const opens = library.buttons[id]?.opens;
-  if (opens && cellsOf(library, opens).some((cell) => cell !== null)) {
+  // o núcleo, que toda pasta tem, não conta: a pasta está vazia sem as outras figuras
+  const core = sharedIds(library);
+  if (opens && cellsOf(library, opens).some((cell) => cell !== null && !core.has(cell))) {
     return 'Esvazie a pasta antes: mova ou tire as figuras que estão nela.';
   }
   return null;
@@ -162,9 +455,15 @@ export function removeButton(library: Library, id: string): Library {
   };
 }
 
+/** Onde "dormir" ficava na prancha inicial antes de existir a pasta "Mais coisas". */
+const LEGACY_SLEEP_INDEX = 16;
+
 /** Figuras do vocabulário original que não estão mais na prancha da família. */
 export const missingOriginals = (library: Library): string[] =>
-  Object.keys(vocabulary.buttons).filter((id) => !library.buttons[id]);
+  Object.keys(vocabulary.buttons).filter(
+    // "Mais coisas" não é uma figura que a família tirou: quem não a tem a adiciona à parte
+    (id) => !library.buttons[id] && id !== MORE_THINGS.button,
+  );
 
 /**
  * Traz de volta as figuras originais tiradas. Cada uma volta ao lugar de antes
@@ -185,6 +484,19 @@ export function restoreOriginals(library: Library): Library {
     let placed = false;
     for (const [boardId, board] of Object.entries(vocabulary.boards)) {
       const wanted = board.cells.flat().indexOf(id);
+      // prancha de antes de "Mais coisas": "dormir" volta ao lugar de sempre
+      if (id === 'dormir' && boardId === MORE_THINGS.board && !next.boards[boardId]) {
+        if (next.boards[library.home]) {
+          const flat = next.boards[library.home].cells.flat();
+          const at = flat[LEGACY_SLEEP_INDEX] === null ? LEGACY_SLEEP_INDEX : flat.indexOf(null);
+          if (at >= 0) {
+            flat[at] = id;
+            next.boards[library.home] = { ...next.boards[library.home], cells: toRows(flat) };
+            placed = true;
+          }
+        }
+        continue;
+      }
       if (wanted < 0 || !next.boards[boardId]) continue;
       const flat = next.boards[boardId].cells.flat();
       const at = flat[wanted] === null ? wanted : flat.indexOf(null);
@@ -223,6 +535,14 @@ export function moveBlocker(
   }
   if (theirs && inside(library.buttons[theirs].opens, from.boardId)) {
     return 'Essa troca deixaria uma pasta dentro dela mesma.';
+  }
+  const tooDeep = (folder: string | undefined, board: string) =>
+    !!folder && depthOf(library, board) + 1 + heightOf(library, folder) > MAX_FOLDER_DEPTH;
+  if (tooDeep(library.buttons[mine].opens, to.boardId)) {
+    return 'Pastas dentro de pastas vão só até o segundo nível.';
+  }
+  if (theirs && tooDeep(library.buttons[theirs].opens, from.boardId)) {
+    return 'Essa troca deixaria pastas fundas demais.';
   }
   return null;
 }

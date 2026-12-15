@@ -306,24 +306,8 @@ button:disabled {
 }
 .title-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
-}
-.modes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-  gap: 8px;
-}
-.modes button {
-  min-height: 52px;
-  padding: 0 12px;
-  border: 2px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
-}
-.modes button[aria-pressed='true'] {
-  border-color: var(--chestnut);
-  background: #f4e4df;
-  font-weight: 700;
 }
 .tabs button {
   min-height: 48px;
@@ -682,4 +666,260 @@ button:disabled {
   padding: 40px;
   text-align: center;
   color: var(--mute);
+}
+
+/* editor: a prancha como a criança vê, com as escondidas esmaecidas */
+.editor-grid button[data-class='person'] {
+  --fill: #fff0b3;
+  --edge: #b98c00;
+}
+.editor-grid button[data-class='verb'] {
+  --fill: #d7f0d3;
+  --edge: #358a43;
+}
+.editor-grid button[data-class='descriptive'] {
+  --fill: #d8e9fb;
+  --edge: #3474bd;
+}
+.editor-grid button[data-class='noun'] {
+  --fill: #ffe2c6;
+  --edge: #c4690f;
+}
+.editor-grid button[data-class='social'] {
+  --fill: #fbdce6;
+  --edge: #c24e77;
+}
+.editor-grid button[data-class='question'] {
+  --fill: #e8dff8;
+  --edge: #7b57bc;
+}
+.editor-grid button[data-class='negation'] {
+  --fill: #fbd5cf;
+  --edge: #bc3925;
+}
+.editor-grid button[data-class='folder'] {
+  --fill: #e3e9f3;
+  --edge: #4b5873;
+}
+.editor-grid button[data-class] {
+  border-color: var(--edge);
+  background: var(--fill);
+  touch-action: manipulation;
+}
+.editor-grid button[data-hidden='true'] {
+  border: 3px dashed #8a8f9b;
+  background: #e3e7ec;
+}
+.editor-grid button[data-hidden='true'] img,
+.editor-grid button[data-hidden='true'] strong {
+  opacity: 0.35;
+}
+.editor-grid button[data-selected='true'] {
+  outline: 6px solid var(--chestnut);
+}
+.editor-grid button[data-dragging='true'] {
+  opacity: 0.5;
+}
+.editor-grid button[data-over='true'] {
+  outline: 6px dashed var(--chestnut);
+}
+.editor-grid button[data-empty='true'] small {
+  font-size: 28px;
+}
+.editor-bar .outline[aria-pressed='true'] {
+  border-color: var(--chestnut);
+  background: #f4e4df;
+  font-weight: 700;
+}
+.figure-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 2px solid var(--chestnut);
+  border-radius: 16px;
+  background: #f4e4df;
+}
+.figure-actions strong {
+  margin-right: auto;
+  font-size: 20px;
+}
+.figure-actions button {
+  min-height: 52px;
+  padding: 0 18px;
+  border: 2px solid var(--chestnut);
+  border-radius: 16px;
+  background: #fff;
+}
+.figure-actions .link {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 18px;
+}
+.path .link {
+  min-height: 44px;
+  padding: 0 6px;
+}
+.folder-tree summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+.folder-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.folder-tree .link {
+  min-height: 44px;
+}
+.folder-tree .link[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.board-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.board-search h2 {
+  margin: 0;
+}
+.search-hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.search-hits li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.search-hits li img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.search-hits li div {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+}
+.search-create {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 2px solid var(--chestnut);
+  border-radius: 16px;
+  background: #f4e4df;
+}
+.search-create p {
+  margin: 0;
+}
+.drawing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drawing img {
+  width: 40px;
+  height: 40px;
+}
+.drawing[aria-pressed='true'] {
+  border-color: var(--chestnut);
+  background: #fff;
+  font-weight: 700;
+}
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.theme h2 {
+  margin: 0;
+}
+.theme-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.theme-head > div {
+  flex: 1 1 220px;
+}
+.theme-head > img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.theme-head p {
+  margin: 0;
+}
+.theme-words {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+.theme-words li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 15px;
+}
+.theme-words img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.warning-text {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 6px solid var(--chestnut);
+  background: #f4e4df;
+  border-radius: 8px;
+}
+.import-report {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 2px solid var(--chestnut);
+  border-radius: 16px;
+  background: #f4e4df;
+}
+.import-report p,
+.import-report ul {
+  margin: 0;
 }

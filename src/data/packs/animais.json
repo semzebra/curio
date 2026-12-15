@@ -1,0 +1,80 @@
+{
+  "id": "animais",
+  "name": "Animais",
+  "symbol": "animais",
+  "reviewed": false,
+  "words": [
+    {
+      "id": "cachorro",
+      "label": "cachorro",
+      "symbol": "cachorro",
+      "wordClass": "noun"
+    },
+    {
+      "id": "gato",
+      "label": "gato",
+      "symbol": "gato",
+      "wordClass": "noun"
+    },
+    {
+      "id": "passarinho",
+      "label": "passarinho",
+      "symbol": "passarinho",
+      "wordClass": "noun"
+    },
+    {
+      "id": "peixe",
+      "label": "peixe",
+      "symbol": "peixe",
+      "wordClass": "noun"
+    },
+    {
+      "id": "vaca",
+      "label": "vaca",
+      "symbol": "vaca",
+      "wordClass": "noun"
+    },
+    {
+      "id": "cavalo",
+      "label": "cavalo",
+      "symbol": "cavalo",
+      "wordClass": "noun"
+    },
+    {
+      "id": "pato",
+      "label": "pato",
+      "symbol": "pato",
+      "wordClass": "noun"
+    },
+    {
+      "id": "galinha",
+      "label": "galinha",
+      "symbol": "galinha",
+      "wordClass": "noun"
+    },
+    {
+      "id": "porco",
+      "label": "porco",
+      "symbol": "porco",
+      "wordClass": "noun"
+    },
+    {
+      "id": "sapo",
+      "label": "sapo",
+      "symbol": "sapo",
+      "wordClass": "noun"
+    },
+    {
+      "id": "borboleta",
+      "label": "borboleta",
+      "symbol": "borboleta",
+      "wordClass": "noun"
+    },
+    {
+      "id": "macaco",
+      "label": "macaco",
+      "symbol": "macaco",
+      "wordClass": "noun"
+    }
+  ]
+}

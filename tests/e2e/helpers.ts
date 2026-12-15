@@ -46,7 +46,10 @@ export async function typeCode(page: Page) {
 }
 
 export const menu = (page: Page, name: string) =>
-  page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
+  page
+    .getByRole('navigation', { name: 'Área do adulto' })
+    .getByRole('button', { name, exact: true })
+    .click();
 
 export async function openSettings(page: Page) {
   await openAdult(page);
