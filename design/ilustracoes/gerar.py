@@ -222,6 +222,123 @@ F["massinha"] = r(28, 96, 76, 84, 10, YELLOW) + e(66, 96, 38, 12, ORANGE) + c(66
 F["livro"] = p("M100 52C76 32 42 30 16 40v128c28-10 60-8 84 12 24-20 56-22 84-12V40c-26-10-60-8-84 12z", BLUE) + p("M100 58C80 42 52 40 28 46v106c26-6 52-2 72 14zM100 58c20-16 48-18 72-12v106c-26-6-52-2-72 14z", W) + estrela(64, 100, 24) + coracao(136, 102, 0.8) + p("M100 58v108", "none")
 F["musica"] = curio(86, 118, 0.95, cantando=True) + nota(150, 34) + nota(26, 30, TEAL)
 
+# ---------- animais (pacote de tema) ----------
+def olho(x, y, rr=9):
+    return c(x, y, rr, W) + dot(x + 2, y + 1, rr * 0.55)
+
+
+F["cachorro"] = (
+    e(40, 118, 20, 44, BROWN) + e(160, 118, 20, 44, BROWN) + e(100, 104, 60, 62, TAN)
+    + e(100, 134, 34, 28, W) + olho(76, 92) + olho(124, 92)
+    + p("M100 120h0", "none") + e(100, 122, 14, 10, K, 'stroke="none"') + p("M100 132v10M82 142q18 14 36 0", "none")
+    + p("M92 146q8 22 16 0z", PINK)
+)
+F["gato"] = (
+    p("M44 96L38 30L86 62z", ORANGE) + p("M156 96L162 30L114 62z", ORANGE)
+    + p("M50 84L48 48L72 64z", PINK, 'stroke="none"') + p("M150 84L152 48L128 64z", PINK, 'stroke="none"')
+    + e(100, 118, 62, 56, ORANGE) + p("M100 64v18M80 68l6 14M120 68l-6 14", "none", f'style="stroke:{BROWN}"')
+    + olho(74, 108) + olho(126, 108) + p("M94 124h12l-6 9z", PINK)
+    + p("M100 133q-10 12 -20 6M100 133q10 12 20 6", "none")
+    + p("M30 118l30 6M30 138l30-4M170 118l-30 6M170 138l-30-4", "none")
+)
+F["passarinho"] = (
+    p("M30 120L6 100L10 138z", BLUE) + e(98, 112, 66, 54, YELLOW) + e(84, 126, 36, 24, "#FFE7A0")
+    + p("M60 100C80 70 120 84 118 120C96 122 74 118 60 100z", ORANGE) + c(140, 74, 32, YELLOW)
+    + p("M166 66L192 76L168 86z", ORANGE) + olho(148, 68, 8) + p("M82 166v16M110 166v16M72 184h20M100 184h20", "none")
+)
+F["peixe"] = (
+    p("M142 100L190 60V140z", ORANGE) + e(92, 100, 64, 46, BLUE) + p("M62 56C80 40 104 40 114 58", ORANGE)
+    + p("M84 148C96 168 112 164 122 146z", ORANGE) + olho(60, 90, 10) + p("M44 108q-8 6 -4 14", "none")
+    + p("M104 80q10 20 0 40M124 82q10 18 0 36", "none", 'style="stroke-width:4"')
+)
+F["vaca"] = (
+    p("M52 62C36 34 30 22 40 14C58 22 66 40 70 56z", W) + p("M148 62C164 34 170 22 160 14C142 22 134 40 130 56z", W)
+    + e(34, 92, 24, 14, W, 'transform="rotate(-20 34 92)"') + e(166, 92, 24, 14, W, 'transform="rotate(20 166 92)"')
+    + e(100, 100, 60, 64, W) + p("M54 70C68 48 92 52 90 78C80 96 56 94 54 70z", K, 'stroke="none"')
+    + e(100, 142, 44, 32, PINK) + e(84, 142, 8, 11, "#C9577A", 'stroke="none"') + e(116, 142, 8, 11, "#C9577A", 'stroke="none"')
+    + olho(74, 94) + olho(126, 94)
+)
+F["cavalo"] = (
+    p("M64 50L56 10L90 40z", BROWN) + p("M136 50L144 10L110 40z", BROWN)
+    + p("M72 40C60 80 66 120 74 166C88 190 112 190 126 166C134 120 140 80 128 40z", BROWN)
+    + p("M72 40C86 22 114 22 128 40C112 60 88 60 72 40z", "#3A2620")
+    + e(100, 156, 36, 28, TAN) + e(88, 154, 6, 9, K, 'stroke="none"') + e(112, 154, 6, 9, K, 'stroke="none"')
+    + p("M78 98h0", "none") + olho(80, 92, 8) + olho(120, 92, 8)
+    + p("M58 70C40 100 44 140 56 166", "none", 'style="stroke-width:14"') + p("M58 70C40 100 44 140 56 166", "none", f'style="stroke:#3A2620;stroke-width:6"')
+)
+F["pato"] = (
+    p("M20 124C30 176 140 190 172 138C184 118 168 100 150 102C140 80 112 86 96 100C70 98 30 100 20 124z", YELLOW)
+    + p("M54 128C70 156 112 160 134 134C112 128 80 130 54 128z", ORANGE, 'stroke="none"') + c(146, 62, 34, YELLOW)
+    + p("M168 56C190 54 198 66 190 76C180 82 168 80 164 72z", ORANGE) + olho(148, 54, 8)
+    + p("M72 118C90 140 120 138 132 118C112 110 90 110 72 118z", "#F5B83A")
+    + p("M10 186q20 -14 40 0t40 0t40 0t40 0", "none", f'style="stroke:{BLUE}"')
+)
+F["galinha"] = (
+    p("M80 40q-8 -26 8 -26q6 -14 16 -2q14 -10 14 10q8 14 -8 28z", RED) + c(106, 62, 36, W)
+    + p("M140 58L168 68L142 78z", YELLOW) + p("M128 78q6 22 -4 24q-14 -4 -4 -24z", RED) + olho(118, 54, 8)
+    + p("M24 124C20 84 70 76 112 96C150 106 170 140 150 160C128 184 56 186 32 152z", W)
+    + p("M44 112C68 100 100 112 110 140C84 156 52 150 44 112z", "#F4E3C6")
+    + p("M86 176v14M116 174v16M74 192h24M104 192h24", "none")
+)
+F["porco"] = (
+    p("M48 78L34 34L82 56z", PINK) + p("M152 78L166 34L118 56z", PINK) + e(100, 108, 66, 62, PINK)
+    + e(100, 126, 34, 26, "#F5A3B8") + e(88, 126, 5, 8, K, 'stroke="none"') + e(112, 126, 5, 8, K, 'stroke="none"')
+    + olho(70, 90) + olho(130, 90)
+)
+F["sapo"] = (
+    e(100, 126, 82, 58, GREEN) + c(58, 70, 28, GREEN) + c(142, 70, 28, GREEN) + olho(58, 68, 15) + olho(142, 68, 15)
+    + p("M42 132q58 44 116 0", "none") + e(76, 112, 4, 5, K, 'stroke="none"') + e(124, 112, 4, 5, K, 'stroke="none"')
+    + p("M26 168q-14 12 0 20M174 168q14 12 0 20", "none")
+)
+F["borboleta"] = (
+    p("M100 96C70 30 20 30 24 80C26 110 70 124 100 108z", PURPLE) + p("M100 96C130 30 180 30 176 80C174 110 130 124 100 108z", PURPLE)
+    + p("M100 112C70 112 36 130 48 164C60 186 92 160 100 130z", ORANGE) + p("M100 112C130 112 164 130 152 164C140 186 108 160 100 130z", ORANGE)
+    + c(58, 76, 11, W) + c(142, 76, 11, W) + c(62, 160, 8, YELLOW) + c(138, 160, 8, YELLOW)
+    + e(100, 108, 10, 50, K) + p("M96 62C88 40 78 30 70 28M104 62C112 40 122 30 130 28", "none")
+)
+F["macaco"] = (
+    c(32, 106, 24, TAN) + c(168, 106, 24, TAN) + c(32, 106, 11, PINK) + c(168, 106, 11, PINK)
+    + e(100, 100, 62, 66, BROWN) + p("M56 94C56 62 84 62 100 82C116 62 144 62 144 94C144 120 126 138 100 138C74 138 56 120 56 94z", TAN)
+    + olho(78, 96, 8) + olho(122, 96, 8) + e(100, 118, 7, 5, K, 'stroke="none"') + p("M78 130q22 18 44 0", "none")
+)
+F["animais"] = g(F["cachorro"], "translate(-2 6) scale(.56)") + g(F["gato"], "translate(92 4) scale(.58)") + g(F["passarinho"], "translate(36 92) scale(.58)")
+
+# ---------- escola (pacote de tema) ----------
+F["professora"] = mulher(100, 92) + c(80, 96, 15, "none") + c(120, 96, 15, "none") + p("M95 96h10", "none")
+F["colega"] = g(cabeca(100, 95, pele=SKIN_D), "translate(-24 26) scale(.72)") + g(cabeca(100, 95, pele=SKIN_L), "translate(46 26) scale(.72)") + g(tronco(ORANGE, 100, 150), "translate(-26 24) scale(.7)") + g(tronco(GREEN, 100, 150), "translate(44 24) scale(.7)")
+F["lapis"] = g(
+    r(30, 84, 118, 32, 4, YELLOW) + p("M148 84L184 100L148 116z", TAN) + p("M170 94L184 100L170 106z", K, 'stroke="none"')
+    + r(18, 84, 24, 32, 6, PINK) + r(40, 84, 12, 32, 0, GREY) + p("M60 92h70M60 108h70", "none", 'style="stroke-width:3"'),
+    "rotate(-35 100 100)",
+)
+F["caderno"] = (
+    r(40, 24, 124, 152, 12, BLUE) + r(56, 24, 108, 152, 8, W) + r(76, 44, 68, 34, 6, YELLOW)
+    + p("M80 104h64M80 124h64M80 144h50", "none") + "".join(c(48, y, 8, GREY) for y in (46, 80, 114, 148))
+)
+F["mochila"] = (
+    p("M74 56C74 28 126 28 126 56", "none")
+    + r(40, 50, 120, 132, 34, RED) + r(60, 112, 80, 56, 14, ORANGE) + p("M60 132h80", "none") + c(100, 132, 6, YELLOW)
+    + p("M40 100q-20 4 -20 30t20 30M160 100q20 4 20 30t-20 30", "none", f'style="stroke-width:10"')
+)
+F["tesoura"] = (
+    p("M92 100L40 24C34 14 46 8 54 18L110 94z", GREY) + p("M108 100L160 24C166 14 154 8 146 18L90 94z", GREY)
+    + c(66, 150, 26, W, f'style="stroke:{RED};stroke-width:12"') + c(134, 150, 26, W, f'style="stroke:{BLUE};stroke-width:12"')
+    + p("M86 128L100 100L114 128", "none") + c(100, 98, 6, K)
+)
+F["cola"] = (
+    p("M64 80h72l8 96c0 6-4 10-10 10H66c-6 0-10-4-10-10z", W) + r(76, 40, 48, 44, 8, ORANGE) + r(88, 18, 24, 26, 6, YELLOW)
+    + r(62, 114, 76, 40, 6, BLUE) + c(100, 134, 8, W) + p("M106 182c8 -12 8 -22 0 -22", "none")
+)
+F["lousa"] = (
+    r(14, 36, 172, 120, 8, TAN) + r(26, 48, 148, 96, 4, "#3C7A5A") + p("M44 80h56M44 104h82", "none", f'style="stroke:{W};stroke-width:5"')
+    + estrela(144, 82, 14, YELLOW) + r(34, 156, 132, 12, 4, BROWN) + r(120, 142, 22, 10, 3, W)
+)
+F["desenhar"] = (
+    r(20, 36, 130, 128, 8, W) + c(66, 92, 20, YELLOW) + p("M66 62v-10M66 132v10M36 92h-10M96 92h10", "none", f'style="stroke:{ORANGE};stroke-width:6"')
+    + p("M30 150C60 120 90 160 124 128", "none", f'style="stroke:{GREEN};stroke-width:8"')
+    + g(r(0, -12, 82, 24, 4, YELLOW) + p("M82 -12L108 0L82 12z", TAN) + p("M98 -4L108 0L98 4z", K, 'stroke="none"') + r(-12, -12, 18, 24, 6, PINK), "translate(100 150) rotate(-40)")
+)
+
 # ---------- mais coisas (pasta) ----------
 F["mais-coisas"] = g(F["bola"], "translate(60 2) scale(.62)") + g(F["livro"], "translate(0 70) scale(.6)") + g(F["blocos"], "translate(92 80) scale(.56)")
 

@@ -30,6 +30,7 @@ type Props = {
   onFigure: (index: number, folder?: boolean) => void;
   /** busca de palavras, logo abaixo do título */
   search?: ReactNode;
+  onThemes?: () => void;
 };
 
 /** Mockup 19, com mover e desfazer. */
@@ -41,6 +42,7 @@ export function BoardEditor({
   canUndo,
   onFigure,
   search,
+  onThemes,
 }: Props) {
   const { library, src } = useChild();
   const [selected, setSelected] = useState<number>();
@@ -222,6 +224,11 @@ export function BoardEditor({
           <button type="button" className="primary" onClick={newFigure}>
             Nova figura
           </button>
+          {onThemes && (
+            <button type="button" className="outline" onClick={onThemes}>
+              Temas
+            </button>
+          )}
         </div>
       </div>
       {search}

@@ -1,0 +1,80 @@
+{
+  "id": "escola",
+  "name": "Escola",
+  "symbol": "escola",
+  "reviewed": false,
+  "words": [
+    {
+      "id": "professora",
+      "label": "professora",
+      "symbol": "professora",
+      "wordClass": "person"
+    },
+    {
+      "id": "colega",
+      "label": "colega",
+      "symbol": "colega",
+      "wordClass": "person"
+    },
+    {
+      "id": "lapis",
+      "label": "lápis",
+      "symbol": "lapis",
+      "wordClass": "noun"
+    },
+    {
+      "id": "caderno",
+      "label": "caderno",
+      "symbol": "caderno",
+      "wordClass": "noun"
+    },
+    {
+      "id": "mochila",
+      "label": "mochila",
+      "symbol": "mochila",
+      "wordClass": "noun"
+    },
+    {
+      "id": "livro",
+      "label": "livro",
+      "symbol": "livro",
+      "wordClass": "noun"
+    },
+    {
+      "id": "tesoura",
+      "label": "tesoura",
+      "symbol": "tesoura",
+      "wordClass": "noun"
+    },
+    {
+      "id": "cola",
+      "label": "cola",
+      "symbol": "cola",
+      "wordClass": "noun"
+    },
+    {
+      "id": "lousa",
+      "label": "lousa",
+      "symbol": "lousa",
+      "wordClass": "noun"
+    },
+    {
+      "id": "merenda",
+      "label": "merenda",
+      "symbol": "lanche",
+      "wordClass": "noun"
+    },
+    {
+      "id": "recreio",
+      "label": "recreio",
+      "symbol": "parque",
+      "wordClass": "noun"
+    },
+    {
+      "id": "desenhar",
+      "label": "desenhar",
+      "symbol": "desenhar",
+      "wordClass": "verb"
+    }
+  ]
+}

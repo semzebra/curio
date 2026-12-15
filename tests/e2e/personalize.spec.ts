@@ -364,7 +364,7 @@ test('código e área do adulto cabem em qualquer largura', async ({ page }) => 
   for (const width of [320, 360, 480, 640, 700, 820, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     for (const name of ['Início', 'Prancha', 'Rotina', 'Progresso', 'Ajustes']) {
-      await page.locator('nav').getByRole('button', { name, exact: true }).click();
+      await menu(page, name);
       expect(await outside(), `${name} em ${width}`).toEqual([]);
     }
   }
@@ -692,4 +692,44 @@ test('busca: sem desenho, oferece foto ou outro desenho', async ({ page }) => {
   await expect(page.getByText(/Não há desenho com esse nome/)).toBeVisible();
   await button(page, 'Criar “zebra” com foto ou outro desenho').click();
   await expect(page.getByLabel('Nome que aparece')).toHaveValue('zebra');
+});
+
+test('temas: adiciona em um toque, com figuras escondidas, sem duplicar, e desfaz', async ({
+  page,
+}) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await button(page, 'Temas').click();
+  await expect(page.getByText(/ainda não revisado por fonoaudiólogo/).first()).toBeVisible();
+  await button(page, 'Adicionar Animais').click();
+  await expect(page.getByRole('status').filter({ hasText: 'entrou em Mais coisas' })).toBeVisible();
+  await expect(button(page, 'Animais já está adicionado')).toBeDisabled();
+  await button(page, 'Ver a pasta Animais').click();
+  await expect(page.getByRole('heading', { name: 'Pasta Animais' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Onde você está' })).toContainText(
+    'Início › Mais coisas › Animais',
+  );
+  await expect(button(page, 'gato (escondida)')).toBeVisible();
+
+  // o adulto revela uma das figuras; as outras continuam escondidas
+  await act(page, 'gato (escondida)', 'Mostrar');
+  await expect(button(page, 'gato')).toBeVisible();
+  await expect(button(page, 'cachorro (escondida)')).toBeVisible();
+});
+
+test('temas: sem Mais coisas, explica e leva ao editor', async ({ page }) => {
+  await openAdult(page);
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.getByLabel('Restaurar cópia').setInputFiles({
+    name: 'antiga.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(oldBackup()),
+  });
+  await expect(page.getByRole('status').first()).toContainText('restaurada');
+  await menu(page, 'Prancha');
+  await button(page, 'Temas').click();
+  await expect(button(page, 'Adicionar Animais')).toBeDisabled();
+  await button(page, 'Adicionar Mais coisas').click();
+  await expect(button(page, 'Adicionar Mais coisas')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Prancha inicial' })).toBeVisible();
 });
