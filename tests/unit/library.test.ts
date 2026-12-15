@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { findRounds } from '../../src/activities/rounds';
 import { decodeBackup, encodeBackup } from '../../src/data/backup';
 import {
+  boardPath,
+  boardTree,
   canRemove,
+  coreLayout,
+  createFolder,
+  folderBlocker,
+  renameFolder,
+  setFolderDrawing,
   defaultLibrary,
   missingOriginals,
   moveBlocker,
@@ -227,5 +234,86 @@ describe('figuras com desenho novo', () => {
     const saved = structuredClone(defaultLibrary('all'));
     saved.buttons.barulho = { ...saved.buttons.barulho, symbol: 'fone', image: 'foto-1' };
     expect(parseLibrary(saved)!.buttons.barulho.symbol).toBe('fone');
+  });
+});
+
+describe('pastas da família', () => {
+  const at = { boardId: 'comidas', index: 16 };
+  const doces = { id: 'doces', label: 'doces', symbol: 'comidas' };
+
+  it('a pasta nova nasce com o núcleo onde ele está nas outras', () => {
+    const lib = library();
+    const next = createFolder(lib, at, doces);
+    const flat = next.boards.doces.cells.flat();
+    for (const { index, id } of coreLayout(lib)) expect(flat[index]).toBe(id);
+    expect(flat.filter((id) => id !== null)).toHaveLength(coreLayout(lib).length);
+    expect(next.boards.comidas.cells.flat()[16]).toBe('pasta-doces');
+    expect(next.buttons['pasta-doces']).toMatchObject({ wordClass: 'folder', opens: 'doces' });
+    expect(next.boards.doces.name).toBe('Doces');
+  });
+
+  it('não mexe nas figuras que já estavam nas pranchas', () => {
+    const lib = library();
+    const next = createFolder(lib, at, doces);
+    for (const id of Object.keys(lib.boards)) {
+      const before = lib.boards[id].cells.flat();
+      const after = next.boards[id].cells.flat();
+      before.forEach((cell, i) => cell && expect(after[i]).toBe(cell));
+    }
+    expect(next.hidden).toEqual(lib.hidden);
+  });
+
+  it('só cria em espaço vazio, com nome, e até o segundo nível', () => {
+    const lib = library();
+    expect(createFolder(lib, { boardId: 'comidas', index: 2 }, doces)).toBe(lib);
+    expect(createFolder(lib, at, { ...doces, label: '  ' })).toBe(lib);
+    const level2 = createFolder(lib, at, doces);
+    expect(folderBlocker(level2, 'comidas')).toBeNull();
+    expect(folderBlocker(level2, 'doces')).not.toBeNull();
+    const deeper = createFolder(level2, { boardId: 'doces', index: 2 }, { ...doces, id: 'balas' });
+    expect(deeper).toBe(level2);
+  });
+
+  it('mostra o caminho e a árvore', () => {
+    const lib = createFolder(library(), at, doces);
+    expect(boardPath(lib, 'doces').map((s) => s.name)).toEqual(['Início', 'Comidas', 'Doces']);
+    expect(boardTree(lib).find((b) => b.id === 'doces')?.depth).toBe(2);
+    expect(boardTree(lib).find((b) => b.id === 'comidas')?.depth).toBe(1);
+  });
+
+  it('renomeia e troca o desenho sem mover nada', () => {
+    const lib = createFolder(library(), at, doces);
+    const renamed = renameFolder(lib, 'pasta-doces', 'guloseimas');
+    expect(renamed.buttons['pasta-doces'].label).toBe('guloseimas');
+    expect(renamed.boards.doces.name).toBe('Guloseimas');
+    expect(renamed.boards).toMatchObject({ comidas: lib.boards.comidas });
+    const drawn = setFolderDrawing(renamed, 'pasta-doces', { symbol: 'lanche' });
+    expect(drawn.buttons['pasta-doces'].symbol).toBe('lanche');
+    expect(renameFolder(lib, 'banana', 'x')).toBe(lib);
+  });
+
+  it('não deixa mover uma pasta para fundo demais', () => {
+    const lib = createFolder(library(), at, doces);
+    // "comidas" (com "doces" dentro) não pode entrar numa pasta do primeiro nível
+    const blocker = moveBlocker(
+      lib,
+      { boardId: 'inicio', index: 5 },
+      { boardId: 'brinquedos', index: 17 },
+    );
+    expect(blocker).toMatch(/segundo nível/);
+  });
+
+  it('a pasta criada sobrevive à cópia de segurança', async () => {
+    const lib = createFolder(library(), at, doces);
+    const text = await encodeBackup(lib, DEFAULT_SETTINGS, [], 1, DEFAULT_ROUTINE);
+    expect(decodeBackup(text).library.boards.doces).toEqual(lib.boards.doces);
+    expect(parseLibrary(JSON.parse(JSON.stringify(lib)))).not.toBeNull();
+  });
+
+  it('tirar a pasta vazia leva a prancha junto', () => {
+    const lib = createFolder(library(), at, doces);
+    const next = removeButton(lib, 'pasta-doces');
+    expect(next.boards.doces).toBeUndefined();
+    expect(next.buttons['pasta-doces']).toBeUndefined();
   });
 });

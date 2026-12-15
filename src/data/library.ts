@@ -128,10 +128,151 @@ function reachable(library: Library, boardId: string): Set<string> {
   return seen;
 }
 
+/** Quantas pastas se pode abrir uma dentro da outra, a partir da prancha inicial. */
+export const MAX_FOLDER_DEPTH = 2;
+
+/** Pranchas na ordem em que se chega a elas (profundidade primeiro), com o caminho de cada uma. */
+function walk(library: Library): { id: string; path: string[] }[] {
+  const seen = new Set<string>();
+  const found: { id: string; path: string[] }[] = [];
+  const visit = (id: string, path: string[]) => {
+    if (seen.has(id) || !library.boards[id]) return;
+    seen.add(id);
+    found.push({ id, path });
+    for (const cell of cellsOf(library, id)) {
+      const opens = cell ? library.buttons[cell]?.opens : undefined;
+      if (opens) visit(opens, [...path, opens]);
+    }
+  };
+  visit(library.home, [library.home]);
+  return found;
+}
+
+/** Caminho da prancha inicial até esta: "Início > Mais coisas > Animais". */
+export function boardPath(library: Library, boardId: string): { id: string; name: string }[] {
+  const path = walk(library).find((item) => item.id === boardId)?.path ?? [library.home];
+  return path.map((id) => ({ id, name: library.boards[id].name }));
+}
+
+/** Todas as pranchas em árvore, com o nível de cada uma (a inicial é 0). */
+export function boardTree(library: Library): { id: string; name: string; depth: number }[] {
+  const items = walk(library).map(({ id, path }) => ({
+    id,
+    name: library.boards[id].name,
+    depth: path.length - 1,
+  }));
+  const reached = new Set(items.map((item) => item.id));
+  const orphans = Object.values(library.boards)
+    .filter((b) => !reached.has(b.id))
+    .map((b) => ({ id: b.id, name: b.name, depth: 1 }));
+  return [...items, ...orphans];
+}
+
+const depthOf = (library: Library, boardId: string) =>
+  (walk(library).find((item) => item.id === boardId)?.path.length ?? 2) - 1;
+
+/** Quantos níveis de pasta existem abaixo desta prancha. */
+function heightOf(library: Library, boardId: string): number {
+  const below = cellsOf(library, boardId).flatMap((cell) => {
+    const opens = cell ? library.buttons[cell]?.opens : undefined;
+    return opens && opens !== boardId ? [1 + heightOf(library, opens)] : [];
+  });
+  return Math.max(0, ...below);
+}
+
+/** Por que não dá para criar uma pasta nesta prancha; `null` quando dá. */
+export function folderBlocker(library: Library, boardId: string): string | null {
+  return depthOf(library, boardId) >= MAX_FOLDER_DEPTH
+    ? 'Pastas dentro de pastas vão só até o segundo nível.'
+    : null;
+}
+
+/** Posição e id de cada palavra do núcleo, lidos da prancha inicial. */
+export function coreLayout(library: Library): { index: number; id: string }[] {
+  const shared = sharedIds(library);
+  return cellsOf(library, library.home).flatMap((id, index) =>
+    id && shared.has(id) ? [{ index, id }] : [],
+  );
+}
+
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1);
+
+/**
+ * Cria uma pasta no espaço vazio `index` de `boardId`. A prancha nova já traz o
+ * núcleo nas mesmas posições das outras e deixa o resto livre.
+ */
+export function createFolder(
+  library: Library,
+  at: { boardId: string; index: number },
+  folder: { id: string; label: string; symbol: string; image?: string },
+): Library {
+  const flat = cellsOf(library, at.boardId);
+  const label = folder.label.trim();
+  if (!label || flat[at.index] !== null || folderBlocker(library, at.boardId)) return library;
+  const buttonId = `pasta-${folder.id}`;
+  if (library.buttons[buttonId] || library.boards[folder.id]) return library;
+  const cells: (string | null)[] = Array(ROWS * COLUMNS).fill(null);
+  for (const { index, id } of coreLayout(library)) cells[index] = id;
+  flat[at.index] = buttonId;
+  return {
+    ...library,
+    buttons: {
+      ...library.buttons,
+      [buttonId]: {
+        id: buttonId,
+        label,
+        symbol: folder.symbol,
+        wordClass: 'folder',
+        opens: folder.id,
+        ...(folder.image ? { image: folder.image } : {}),
+      },
+    },
+    boards: {
+      ...library.boards,
+      [at.boardId]: { ...library.boards[at.boardId], cells: toRows(flat) },
+      [folder.id]: { id: folder.id, name: capitalize(label), cells: toRows(cells) },
+    },
+  };
+}
+
+/** Troca o nome da pasta, na figura e na prancha dela. */
+export function renameFolder(library: Library, buttonId: string, label: string): Library {
+  const button = library.buttons[buttonId];
+  const name = label.trim();
+  if (!button?.opens || !name || !library.boards[button.opens]) return library;
+  return {
+    ...library,
+    buttons: { ...library.buttons, [buttonId]: { ...button, label: name } },
+    boards: {
+      ...library.boards,
+      [button.opens]: { ...library.boards[button.opens], name: capitalize(name) },
+    },
+  };
+}
+
+/** Troca o desenho (ou a foto) da pasta. */
+export function setFolderDrawing(
+  library: Library,
+  buttonId: string,
+  drawing: { symbol: string; image?: string },
+): Library {
+  const button = library.buttons[buttonId];
+  if (!button?.opens) return library;
+  const { image: _old, ...rest } = button;
+  const next = {
+    ...rest,
+    symbol: drawing.symbol,
+    ...(drawing.image ? { image: drawing.image } : {}),
+  };
+  return { ...library, buttons: { ...library.buttons, [buttonId]: next } };
+}
+
 /** Por que a figura não pode ser tirada agora; `null` quando pode. */
 export function removeBlocker(library: Library, id: string): string | null {
   const opens = library.buttons[id]?.opens;
-  if (opens && cellsOf(library, opens).some((cell) => cell !== null)) {
+  // o núcleo, que toda pasta tem, não conta: a pasta está vazia sem as outras figuras
+  const core = sharedIds(library);
+  if (opens && cellsOf(library, opens).some((cell) => cell !== null && !core.has(cell))) {
     return 'Esvazie a pasta antes: mova ou tire as figuras que estão nela.';
   }
   return null;
@@ -223,6 +364,14 @@ export function moveBlocker(
   }
   if (theirs && inside(library.buttons[theirs].opens, from.boardId)) {
     return 'Essa troca deixaria uma pasta dentro dela mesma.';
+  }
+  const tooDeep = (folder: string | undefined, board: string) =>
+    !!folder && depthOf(library, board) + 1 + heightOf(library, folder) > MAX_FOLDER_DEPTH;
+  if (tooDeep(library.buttons[mine].opens, to.boardId)) {
+    return 'Pastas dentro de pastas vão só até o segundo nível.';
+  }
+  if (theirs && tooDeep(library.buttons[theirs].opens, from.boardId)) {
+    return 'Essa troca deixaria pastas fundas demais.';
   }
   return null;
 }
