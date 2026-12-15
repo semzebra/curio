@@ -6,6 +6,7 @@ import { Sing } from '../activities/Sing';
 import { AdultShell, type AdultPage } from '../adult/AdultShell';
 import { BoardEditor } from '../adult/BoardEditor';
 import { BoardSearch } from '../adult/BoardSearch';
+import { ThemesPage } from '../adult/ThemesPage';
 import { FigureEditor } from '../adult/FigureEditor';
 import { Gate } from '../adult/Gate';
 import {
@@ -88,6 +89,7 @@ export function App() {
   }>({ boardId: '', index: 0, folder: false });
   const [sentence, setSentence] = useState<Sentence>([]);
   const [message, setMessage] = useState('');
+  const [themes, setThemes] = useState(false);
 
   if (!store.state)
     return (
@@ -300,6 +302,7 @@ export function App() {
         onChildMode={toBoard}
         onPage={(next) => {
           setMessage('');
+          setThemes(false);
           setPage(next);
           go('adult');
         }}
@@ -323,8 +326,21 @@ export function App() {
             onShareBackup={canShareBackup() ? () => void shareBackup() : undefined}
             onRestore={(file) => void restore(file)}
           />
+        ) : page === 'board' && themes ? (
+          <ThemesPage
+            onCommit={commit}
+            onUndo={() => void store.undo()}
+            canUndo={history.length > 0}
+            onOpenBoard={(id) => {
+              setEditing({ boardId: id, index: 0, folder: false });
+              setThemes(false);
+            }}
+            onBack={() => setThemes(false)}
+            onAddMoreThings={() => setThemes(false)}
+          />
         ) : page === 'board' ? (
           <BoardEditor
+            onThemes={() => setThemes(true)}
             boardId={boardId}
             onBoard={(id) => setEditing({ boardId: id, index: 0, folder: false })}
             onCommit={commit}

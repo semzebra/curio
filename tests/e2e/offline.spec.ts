@@ -95,3 +95,24 @@ test('sem conseguir abrir os dados, a criança tem a prancha e o adulto pode ten
   await page.getByRole('button', { name: 'Tentar de novo' }).click();
   await expect(alert).toBeHidden();
 });
+
+test('os temas entram e todos os desenhos aparecem sem internet', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  await page.reload();
+  await openAdult(page);
+  await page
+    .getByRole('navigation', { name: 'Área do adulto' })
+    .getByRole('button', { name: 'Prancha', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Temas', exact: true }).click();
+  await page.getByRole('button', { name: 'Adicionar Animais' }).click();
+  await page.getByRole('button', { name: 'Adicionar Escola' }).click();
+  const broken = await page.evaluate(async () => {
+    await Promise.all([...document.images].map((i) => i.decode().catch(() => undefined)));
+    return [...document.images].filter((i) => i.naturalWidth === 0).map((i) => i.src);
+  });
+  expect(broken).toEqual([]);
+  expect(await page.locator('.theme-words img').count()).toBe(24);
+});

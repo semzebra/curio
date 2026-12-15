@@ -306,6 +306,7 @@ button:disabled {
 }
 .title-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 .tabs button {
@@ -851,4 +852,53 @@ button:disabled {
   border-color: var(--chestnut);
   background: #fff;
   font-weight: 700;
+}
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.theme h2 {
+  margin: 0;
+}
+.theme-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.theme-head > div {
+  flex: 1 1 220px;
+}
+.theme-head > img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.theme-head p {
+  margin: 0;
+}
+.theme-words {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+.theme-words li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 15px;
+}
+.theme-words img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
 }
