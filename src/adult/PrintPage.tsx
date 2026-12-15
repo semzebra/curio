@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Library } from '../data/library';
+import { boardPath, type Library } from '../data/library';
 import { useChild } from '../ui/context';
 import './print.css';
 
@@ -7,7 +7,12 @@ import './print.css';
 const PAGE_PX = 1123;
 
 const boardTitle = (library: Library, id: string) =>
-  id === library.home ? 'Prancha inicial' : `Pasta ${library.boards[id].name}`;
+  id === library.home
+    ? 'Prancha inicial'
+    : `Pasta ${boardPath(library, id)
+        .slice(1)
+        .map((step) => step.name)
+        .join(' › ')}`;
 
 /** Imprime as pranchas em folhas A4, com as figuras nas mesmas posições da tela. */
 export function PrintPage() {

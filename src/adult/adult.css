@@ -758,3 +758,34 @@ button:disabled {
   background: none;
   text-decoration: underline;
 }
+
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 18px;
+}
+.path .link {
+  min-height: 44px;
+  padding: 0 6px;
+}
+.folder-tree summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+.folder-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.folder-tree .link {
+  min-height: 44px;
+}
+.folder-tree .link[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: none;
+}

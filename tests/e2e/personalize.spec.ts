@@ -9,8 +9,12 @@ test.use({
 });
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const tab = (page: Page, name: string) =>
-  page.getByRole('group', { name: 'Prancha' }).getByRole('button', { name, exact: true });
+/** Vai a uma pasta pela lista "Todas as pastas" do editor. */
+const tab = async (page: Page, name: string) => {
+  const tree = page.locator('.folder-tree');
+  if ((await tree.getAttribute('open')) === null) await tree.getByText('Todas as pastas').click();
+  await tree.getByRole('button', { name, exact: true }).click();
+};
 
 /** Toca na figura do editor e escolhe uma ação, sem trocar de modo. */
 async function act(page: Page, figure: string, action: string) {
@@ -179,20 +183,112 @@ test('pasta abre pelas ações, e espaço vazio oferece nova figura', async ({ p
   await expect(page.getByLabel('Nome que aparece')).toBeVisible();
 });
 
+async function newFolder(page: Page, space: number, name: string) {
+  await button(page, `Espaço vazio ${space}`).click();
+  await page
+    .getByRole('group', { name: 'Espaço vazio' })
+    .getByRole('button', { name: 'Nova pasta' })
+    .click();
+  await page.getByLabel('Nome que aparece').fill(name);
+  await button(page, 'Salvar').click();
+}
+
+test('pasta dentro de pasta: cria, põe uma figura, fala, desfaz e a cópia restaura', async ({
+  page,
+  browser,
+}) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await tab(page, 'Comidas');
+  await newFolder(page, 17, 'doces');
+  await expect(button(page, 'doces')).toBeVisible();
+  await button(page, 'Desfazer').click();
+  await expect(button(page, 'doces')).toHaveCount(0);
+  await newFolder(page, 17, 'doces');
+  await act(page, 'doces', 'Abrir');
+  await expect(page.getByRole('heading', { name: 'Pasta Doces' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Onde você está' })).toContainText(
+    'Início › Comidas › Doces',
+  );
+  // a pasta nova já tem o núcleo nas mesmas posições
+  const coreHere = (await button(page, 'quero').boundingBox())!;
+  await tab(page, 'Comidas');
+  const coreThere = (await button(page, 'quero').boundingBox())!;
+  expect(Math.abs(coreHere.x - coreThere.x)).toBeLessThan(2);
+  await act(page, 'doces', 'Abrir');
+
+  // só até o segundo nível
+  await button(page, 'Espaço vazio 3').click();
+  await page
+    .getByRole('group', { name: 'Espaço vazio' })
+    .getByRole('button', { name: 'Nova pasta' })
+    .click();
+  await expect(page.getByRole('alert').filter({ hasText: 'segundo nível' })).toBeVisible();
+
+  await page
+    .getByRole('group', { name: 'Espaço vazio' })
+    .getByRole('button', { name: 'Nova figura' })
+    .click();
+  await page.getByLabel('Nome que aparece').fill('brigadeiro');
+  await button(page, 'Salvar').click();
+  await expect(page.getByRole('heading', { name: 'Pasta Doces' })).toBeVisible();
+
+  await button(page, 'Voltar à criança').click();
+  await button(page, 'comidas').click();
+  await page.waitForTimeout(600);
+  await button(page, 'doces').click();
+  await page.waitForTimeout(600);
+  await button(page, 'brigadeiro').click();
+  expect(await spoken(page)).toContain('brigadeiro');
+  await button(page, 'Início').click();
+  await expect(button(page, 'comidas')).toBeVisible();
+
+  // a cópia de segurança leva tudo
+  await openAdult(page);
+  const download = page.waitForEvent('download');
+  await button(page, 'Salvar cópia').click();
+  const file = await (await download).path();
+  const other = await (await browser.newContext({ baseURL: 'http://localhost:4273' })).newPage();
+  await recordSpeech(other);
+  await other.goto('/');
+  await openAdult(other);
+  other.on('dialog', (dialog) => void dialog.accept());
+  await other.getByLabel('Restaurar cópia').setInputFiles(file);
+  await expect(other.getByRole('status')).toContainText('restaurada');
+  await button(other, 'Voltar à criança').click();
+  await button(other, 'comidas').click();
+  await other.waitForTimeout(600);
+  await button(other, 'doces').click();
+  await other.waitForTimeout(600);
+  await expect(button(other, 'brigadeiro')).toBeVisible();
+});
+
+test('só se tira uma pasta vazia, e a prancha dela sai junto', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await tab(page, 'Comidas');
+  await newFolder(page, 17, 'doces');
+  await act(page, 'doces', 'Tirar');
+  await expect(page.getByRole('alert')).toContainText('a prancha dela vão embora');
+  await page.getByRole('button', { name: 'Confirmar: tirar' }).click();
+  await expect(button(page, 'doces')).toHaveCount(0);
+  await expect(page.locator('.folder-tree').getByText('Doces')).toHaveCount(0);
+});
+
 test('leva uma figura de uma prancha para outra', async ({ page }) => {
   await openAdult(page);
   await menu(page, 'Prancha');
   await act(page, 'dormir (escondida)', 'Mover');
-  await tab(page, 'Comidas').click();
+  await tab(page, 'Comidas');
   await expect(page.locator('.moving-bar')).toContainText('Movendo “dormir”');
   await button(page, 'Espaço vazio 17').click();
   await expect(button(page, 'dormir (escondida)')).toBeVisible();
-  await tab(page, 'Início').click();
+  await tab(page, 'Início');
   await expect(button(page, 'dormir (escondida)')).toHaveCount(0);
 
   // palavra do núcleo não muda de prancha
   await act(page, 'quero', 'Mover');
-  await tab(page, 'Comidas').click();
+  await tab(page, 'Comidas');
   await button(page, 'Espaço vazio 18').click();
   await expect(page.getByRole('alert').filter({ hasText: 'núcleo' })).toBeVisible();
 });

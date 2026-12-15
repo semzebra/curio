@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  boardPath,
+  boardTree,
+  folderBlocker,
   missingOriginals,
   moveBlocker,
   moveButton,
@@ -20,7 +23,7 @@ type Props = {
   onCommit: (library: Library) => void;
   onUndo: () => void;
   canUndo: boolean;
-  onFigure: (index: number) => void;
+  onFigure: (index: number, folder?: boolean) => void;
 };
 
 /** Mockup 19, com mover e desfazer. */
@@ -150,7 +153,7 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
       return setNotice(
         core.has(id)
           ? `“${label}” sai de todas as pranchas. Toque em Confirmar para tirar.`
-          : `A pasta “${label}” vai embora. Toque em Confirmar para tirar.`,
+          : `A pasta “${label}” e a prancha dela vão embora. Toque em Confirmar para tirar.`,
       );
     }
     setConfirming(undefined);
@@ -159,6 +162,20 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
     onCommit(removeButton(library, id));
     if (folder === boardId) onBoard(library.home);
     setNotice(`“${label}” foi tirada. Use Desfazer para trazer de volta.`);
+  }
+
+  function goTo(id: string) {
+    // com uma figura na mão, trocar de pasta leva ela junto
+    setConfirming(undefined);
+    setSelected(undefined);
+    setNotice('');
+    onBoard(id);
+  }
+
+  function newFolder(index: number) {
+    const blocker = folderBlocker(library, boardId);
+    if (blocker) return setNotice(blocker);
+    onFigure(index, true);
   }
 
   function newFigure() {
@@ -192,29 +209,39 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
           </button>
         </div>
       </div>
-      <div className="tab-group">
-        <span className="tab-label" id="boards-label">
-          Prancha
-        </span>
-        <div className="tabs" role="group" aria-label="Prancha">
-          {Object.values(library.boards).map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              aria-pressed={b.id === boardId}
-              onClick={() => {
-                // com uma figura na mão, trocar de aba leva ela junto
-                setConfirming(undefined);
-                setSelected(undefined);
-                setNotice('');
-                onBoard(b.id);
-              }}
-            >
-              {b.name}
-            </button>
-          ))}
-        </div>
-      </div>
+      <nav className="path" aria-label="Onde você está">
+        {boardPath(library, boardId).map((step, i, all) => (
+          <span key={step.id}>
+            {i > 0 && <span aria-hidden="true"> › </span>}
+            {i === all.length - 1 ? (
+              <b aria-current="page">{step.name}</b>
+            ) : (
+              <button type="button" className="link" onClick={() => goTo(step.id)}>
+                {step.name}
+              </button>
+            )}
+          </span>
+        ))}
+      </nav>
+      {Object.keys(library.boards).length > 1 && (
+        <details className="folder-tree">
+          <summary>Todas as pastas</summary>
+          <ul>
+            {boardTree(library).map((item) => (
+              <li key={item.id} style={{ paddingLeft: `${item.depth * 20}px` }}>
+                <button
+                  type="button"
+                  className="link"
+                  aria-current={item.id === boardId ? 'page' : undefined}
+                  onClick={() => goTo(item.id)}
+                >
+                  {item.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <div className="editor-bar">
         <p className="muted">
           Toque numa figura para escolher o que fazer com ela. Arrastar uma figura troca de lugar.{' '}
@@ -269,7 +296,7 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
         <p className="moving-bar" role="status">
           Movendo “{movingLabel}”
           {moving.boardId === boardId ? '' : ` de ${library.boards[moving.boardId].name}`}. Escolha
-          o lugar nesta prancha ou troque de aba.{' '}
+          o lugar nesta prancha ou vá para outra pasta.{' '}
           <button type="button" className="link" onClick={() => setMoving(undefined)}>
             Cancelar
           </button>
@@ -362,9 +389,14 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
               </button>
             </>
           ) : (
-            <button type="button" onClick={() => onFigure(selected)}>
-              Nova figura
-            </button>
+            <>
+              <button type="button" onClick={() => onFigure(selected)}>
+                Nova figura
+              </button>
+              <button type="button" onClick={() => newFolder(selected)}>
+                Nova pasta
+              </button>
+            </>
           )}
           <button type="button" className="link" onClick={closeActions}>
             Fechar

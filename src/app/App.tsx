@@ -79,7 +79,7 @@ export function App() {
     page: 'home',
     from: 'board',
   });
-  const [editing, setEditing] = useState({ boardId: '', index: 0 });
+  const [editing, setEditing] = useState({ boardId: '', index: 0, folder: false });
   const [sentence, setSentence] = useState<Sentence>([]);
   const [message, setMessage] = useState('');
 
@@ -196,7 +196,11 @@ export function App() {
     const order = [boardId, ...Object.keys(library.boards)];
     const target = order.find((b) => library.boards[b].cells.flat().includes(null));
     if (!target) return setPage('board');
-    setEditing({ boardId: target, index: library.boards[target].cells.flat().indexOf(null) });
+    setEditing({
+      boardId: target,
+      index: library.boards[target].cells.flat().indexOf(null),
+      folder: false,
+    });
     setPage('board');
     go('figure');
   }
@@ -299,6 +303,7 @@ export function App() {
             key={`${boardId}-${editing.index}`}
             boardId={boardId}
             index={editing.index}
+            newFolder={editing.folder}
             onCommit={(next, added) => store.commit(next, added)}
             onClose={() => go('adult')}
           />
@@ -314,12 +319,12 @@ export function App() {
         ) : page === 'board' ? (
           <BoardEditor
             boardId={boardId}
-            onBoard={(id) => setEditing({ boardId: id, index: 0 })}
+            onBoard={(id) => setEditing({ boardId: id, index: 0, folder: false })}
             onCommit={commit}
             onUndo={() => void store.undo()}
             canUndo={history.length > 0}
-            onFigure={(index) => {
-              setEditing({ boardId, index });
+            onFigure={(index, folder = false) => {
+              setEditing({ boardId, index, folder });
               go('figure');
             }}
           />
