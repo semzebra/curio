@@ -239,7 +239,7 @@ export function BoardEditor({
         </div>
       </div>
       {search}
-      <nav className="path" aria-label="Onde você está">
+      <div className="path" role="navigation" aria-label="Onde você está">
         {boardPath(library, boardId).map((step, i, all) => (
           <span key={step.id}>
             {i > 0 && <span aria-hidden="true"> › </span>}
@@ -252,7 +252,7 @@ export function BoardEditor({
             )}
           </span>
         ))}
-      </nav>
+      </div>
       {Object.keys(library.boards).length > 1 && (
         <details className="folder-tree">
           <summary>Todas as pastas</summary>
