@@ -12,6 +12,15 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const tab = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Prancha' }).getByRole('button', { name, exact: true });
 
+/** Toca na figura do editor e escolhe uma ação, sem trocar de modo. */
+async function act(page: Page, figure: string, action: string) {
+  await button(page, figure).click();
+  await page
+    .getByRole('group', { name: `Ações de ${figure.replace(' (escondida)', '')}` })
+    .getByRole('button', { name: action, exact: true })
+    .click();
+}
+
 async function addFigure(page: Page, label: string) {
   await openAdult(page);
   await page.getByRole('button', { name: /Nova figura/ }).click();
@@ -65,21 +74,67 @@ test('cópia de segurança restaura em outro aparelho', async ({ page, browser }
   await expect(button(other, 'pipoca').locator('img')).toHaveAttribute('src', /^blob:/);
 });
 
-test('editor esconde, move e desfaz', async ({ page }) => {
+test('editor esconde, move e desfaz sem trocar de modo', async ({ page }) => {
   await openAdult(page);
   await menu(page, 'Prancha');
-  await button(page, 'Esconder quero').click();
-  await expect(button(page, 'Mostrar quero')).toBeVisible();
+  await act(page, 'quero', 'Esconder');
+  await expect(button(page, 'quero (escondida)')).toBeVisible();
+  await act(page, 'quero (escondida)', 'Mostrar');
+  await expect(button(page, 'quero')).toBeVisible();
+  await act(page, 'quero', 'Esconder');
   await button(page, 'Desfazer').click();
-  await expect(button(page, 'Esconder quero')).toBeVisible();
+  await expect(button(page, 'quero')).toBeVisible();
 
-  await button(page, 'Mover').click();
-  await button(page, 'Mover comer').click();
-  await button(page, 'Mover beber').click();
+  // mover por dois toques: figura e depois destino
+  await act(page, 'comer', 'Mover');
+  await expect(page.locator('.moving-bar')).toContainText('Movendo “comer”');
+  await button(page, 'beber').click();
   await button(page, 'Voltar à criança').click();
   const comer = (await button(page, 'comer').boundingBox())!;
   const beber = (await button(page, 'beber').boundingBox())!;
   expect(beber.x).toBeLessThan(comer.x);
+});
+
+test('arrastar uma figura para outra troca as duas de lugar', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  const from = (await button(page, 'banheiro').boundingBox())!;
+  const to = (await button(page, 'dormir (escondida)').boundingBox())!;
+  const mid = (box: typeof from) => [box.x + box.width / 2, box.y + box.height / 2] as const;
+  await page.mouse.move(...mid(from));
+  await page.mouse.down();
+  await page.mouse.move(...mid(to), { steps: 8 });
+  await page.mouse.up();
+  // arrastar não abre as ações
+  await expect(page.getByRole('group', { name: /Ações de/ })).toHaveCount(0);
+  // o aviso de cópia pode empurrar a página; o que vale é a posição relativa
+  const after = (await button(page, 'banheiro').boundingBox())!;
+  const other = (await button(page, 'dormir (escondida)').boundingBox())!;
+  expect(Math.abs(after.x - to.x)).toBeLessThan(2);
+  expect(Math.abs(other.x - from.x)).toBeLessThan(2);
+  expect(Math.abs(after.y - other.y - (to.y - from.y))).toBeLessThan(2);
+  await button(page, 'Desfazer').click();
+  const back = (await button(page, 'banheiro').boundingBox())!;
+  expect(Math.abs(back.x - from.x)).toBeLessThan(2);
+});
+
+test('esconder várias de uma vez, e só com o teclado', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await button(page, 'Esconder várias').click();
+  await button(page, 'comer').click();
+  await button(page, 'beber').click();
+  await expect(button(page, 'comer (escondida)')).toBeVisible();
+  await expect(button(page, 'beber (escondida)')).toBeVisible();
+  await button(page, 'Terminar').click();
+
+  // teclado: Enter na figura, Tab até a ação, Escape fecha
+  await button(page, 'comer (escondida)').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('group', { name: 'Ações de comer' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('group', { name: /Ações de/ })).toHaveCount(0);
+  await expect(button(page, 'comer (escondida)')).toBeFocused();
 });
 
 test('o menu do adulto não leva de volta para fora da área', async ({ page }) => {
@@ -92,40 +147,51 @@ test('tira uma figura da prancha, e o desfazer e as originais a trazem de volta'
 }) => {
   await openAdult(page);
   await menu(page, 'Prancha');
-  await button(page, 'Tirar').click();
-  await button(page, 'Tirar banheiro').click();
+  await act(page, 'banheiro', 'Tirar');
   await expect(page.getByRole('alert').filter({ hasText: 'foi tirada' })).toBeVisible();
-  await expect(button(page, 'Tirar banheiro')).toHaveCount(0);
+  await expect(button(page, 'banheiro')).toHaveCount(0);
   await button(page, 'Desfazer').click();
-  await expect(button(page, 'Tirar banheiro')).toBeVisible();
+  await expect(button(page, 'banheiro')).toBeVisible();
 
-  // núcleo pede um segundo toque
-  await button(page, 'Tirar quero').click();
-  await expect(button(page, 'Tirar quero')).toBeVisible();
-  await button(page, 'Tirar quero').click();
-  await expect(button(page, 'Tirar quero')).toHaveCount(0);
+  // núcleo pede uma confirmação
+  await act(page, 'quero', 'Tirar');
+  await expect(button(page, 'quero')).toBeVisible();
+  await page.getByRole('button', { name: 'Confirmar: tirar' }).click();
+  await expect(button(page, 'quero')).toHaveCount(0);
   await page.getByRole('button', { name: /Trazer de volta as originais/ }).click();
-  await expect(button(page, 'Tirar quero')).toBeVisible();
+  await expect(button(page, 'quero')).toBeVisible();
 
   // pasta com figuras não sai
-  await button(page, 'Tirar comidas').click();
+  await act(page, 'comidas', 'Tirar');
   await expect(page.getByRole('alert').filter({ hasText: 'Esvazie a pasta' })).toBeVisible();
+});
+
+test('pasta abre pelas ações, e espaço vazio oferece nova figura', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await act(page, 'comidas', 'Abrir');
+  await expect(page.getByRole('heading', { name: 'Pasta Comidas' })).toBeVisible();
+  await button(page, 'Espaço vazio 17').click();
+  await page
+    .getByRole('group', { name: 'Espaço vazio' })
+    .getByRole('button', { name: 'Nova figura' })
+    .click();
+  await expect(page.getByLabel('Nome que aparece')).toBeVisible();
 });
 
 test('leva uma figura de uma prancha para outra', async ({ page }) => {
   await openAdult(page);
   await menu(page, 'Prancha');
-  await button(page, 'Mover').click();
-  await button(page, 'Mover dormir').click();
+  await act(page, 'dormir (escondida)', 'Mover');
   await tab(page, 'Comidas').click();
-  await expect(page.getByRole('status')).toContainText('Movendo “dormir”');
+  await expect(page.locator('.moving-bar')).toContainText('Movendo “dormir”');
   await button(page, 'Espaço vazio 17').click();
-  await expect(button(page, 'Mover dormir')).toBeVisible();
+  await expect(button(page, 'dormir (escondida)')).toBeVisible();
   await tab(page, 'Início').click();
-  await expect(button(page, 'Mover dormir')).toHaveCount(0);
+  await expect(button(page, 'dormir (escondida)')).toHaveCount(0);
 
   // palavra do núcleo não muda de prancha
-  await button(page, 'Mover quero').click();
+  await act(page, 'quero', 'Mover');
   await tab(page, 'Comidas').click();
   await button(page, 'Espaço vazio 18').click();
   await expect(page.getByRole('alert').filter({ hasText: 'núcleo' })).toBeVisible();
@@ -326,7 +392,7 @@ test('lembrete: depois de mudar a prancha, o app pede uma cópia e some ao salva
   await openAdult(page);
   await menu(page, 'Prancha');
   await expect(page.getByText(/ainda não guardou uma cópia/)).toBeHidden();
-  await button(page, 'Esconder quero').click();
+  await act(page, 'quero', 'Esconder');
   await expect(page.getByText(/ainda não guardou uma cópia/)).toBeVisible();
   // na página inicial o aviso fica no próprio quadro da cópia
   await menu(page, 'Início');
@@ -363,7 +429,7 @@ test('enviar cópia abre o compartilhamento e conta como cópia guardada', async
   await page.goto('/');
   await openAdult(page);
   await menu(page, 'Prancha');
-  await button(page, 'Esconder quero').click();
+  await act(page, 'quero', 'Esconder');
   await menu(page, 'Início');
   await expect(page.getByText(/ainda não estão em nenhuma cópia/)).toBeVisible();
   await button(page, 'Enviar cópia').click();
@@ -395,7 +461,7 @@ test('restaurar avisa quando o aparelho tem mudanças fora de qualquer cópia', 
   const file = await download;
   const path = await file.path();
   await menu(page, 'Prancha');
-  await button(page, 'Esconder quero').click();
+  await act(page, 'quero', 'Esconder');
   await menu(page, 'Início');
   let question = '';
   page.once('dialog', (dialog) => {

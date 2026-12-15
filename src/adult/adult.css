@@ -308,23 +308,6 @@ button:disabled {
   display: flex;
   gap: 10px;
 }
-.modes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-  gap: 8px;
-}
-.modes button {
-  min-height: 52px;
-  padding: 0 12px;
-  border: 2px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
-}
-.modes button[aria-pressed='true'] {
-  border-color: var(--chestnut);
-  background: #f4e4df;
-  font-weight: 700;
-}
 .tabs button {
   min-height: 48px;
   padding: 0 16px;
@@ -682,4 +665,96 @@ button:disabled {
   padding: 40px;
   text-align: center;
   color: var(--mute);
+}
+
+/* editor: a prancha como a criança vê, com as escondidas esmaecidas */
+.editor-grid button[data-class='person'] {
+  --fill: #fff0b3;
+  --edge: #b98c00;
+}
+.editor-grid button[data-class='verb'] {
+  --fill: #d7f0d3;
+  --edge: #358a43;
+}
+.editor-grid button[data-class='descriptive'] {
+  --fill: #d8e9fb;
+  --edge: #3474bd;
+}
+.editor-grid button[data-class='noun'] {
+  --fill: #ffe2c6;
+  --edge: #c4690f;
+}
+.editor-grid button[data-class='social'] {
+  --fill: #fbdce6;
+  --edge: #c24e77;
+}
+.editor-grid button[data-class='question'] {
+  --fill: #e8dff8;
+  --edge: #7b57bc;
+}
+.editor-grid button[data-class='negation'] {
+  --fill: #fbd5cf;
+  --edge: #bc3925;
+}
+.editor-grid button[data-class='folder'] {
+  --fill: #e3e9f3;
+  --edge: #4b5873;
+}
+.editor-grid button[data-class] {
+  border-color: var(--edge);
+  background: var(--fill);
+  touch-action: manipulation;
+}
+.editor-grid button[data-hidden='true'] {
+  border: 3px dashed #8a8f9b;
+  background: #e3e7ec;
+}
+.editor-grid button[data-hidden='true'] img,
+.editor-grid button[data-hidden='true'] strong {
+  opacity: 0.35;
+}
+.editor-grid button[data-selected='true'] {
+  outline: 6px solid var(--chestnut);
+}
+.editor-grid button[data-dragging='true'] {
+  opacity: 0.5;
+}
+.editor-grid button[data-over='true'] {
+  outline: 6px dashed var(--chestnut);
+}
+.editor-grid button[data-empty='true'] small {
+  font-size: 28px;
+}
+.editor-bar .outline[aria-pressed='true'] {
+  border-color: var(--chestnut);
+  background: #f4e4df;
+  font-weight: 700;
+}
+.figure-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 2px solid var(--chestnut);
+  border-radius: 16px;
+  background: #f4e4df;
+}
+.figure-actions strong {
+  margin-right: auto;
+  font-size: 20px;
+}
+.figure-actions button {
+  min-height: 52px;
+  padding: 0 18px;
+  border: 2px solid var(--chestnut);
+  border-radius: 16px;
+  background: #fff;
+}
+.figure-actions .link {
+  border: 0;
+  background: none;
+  text-decoration: underline;
 }
