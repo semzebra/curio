@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  addMoreThings,
   boardPath,
+  canAddMoreThings,
+  moreThingsCandidates,
+  suggestedForMoreThings,
   boardTree,
   folderBlocker,
   missingOriginals,
@@ -31,6 +35,7 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
   const { library, src } = useChild();
   const [selected, setSelected] = useState<number>();
   const [several, setSeveral] = useState(false);
+  const [adding, setAdding] = useState<string>();
   const [drag, setDrag] = useState<{ from: number; over?: number }>();
   const press = useRef<{ index: number; x: number; y: number; armed: boolean; timer?: number }>(
     undefined,
@@ -262,6 +267,15 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
         >
           Esconder várias
         </button>
+        {boardId === library.home && canAddMoreThings(library) && (
+          <button
+            type="button"
+            className="outline"
+            onClick={() => setAdding(suggestedForMoreThings(library) ?? '')}
+          >
+            Adicionar Mais coisas
+          </button>
+        )}
         {boardId === library.home && (
           <button type="button" className="outline" onClick={() => onCommit(showStarter(library))}>
             Só as 9 do começo
@@ -284,6 +298,48 @@ export function BoardEditor({ boardId, onBoard, onCommit, onUndo, canUndo, onFig
           </button>
         )}
       </div>
+      {adding !== undefined && (
+        <div className="moving-bar" role="group" aria-label="Adicionar Mais coisas">
+          <p>
+            A pasta “Mais coisas” guarda palavras novas sem lotar a prancha. Ela ocupa o lugar de
+            uma figura da prancha inicial, e essa figura vai para dentro da pasta. As outras figuras
+            ficam onde estão, e o núcleo não muda. Dá para desfazer.
+          </p>
+          <label className="field">
+            Qual figura troca de lugar?
+            <select value={adding} onChange={(event) => setAdding(event.target.value)}>
+              {moreThingsCandidates(library).map((id) => (
+                <option key={id} value={id}>
+                  {library.buttons[id].label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="row">
+            <button
+              type="button"
+              className="primary"
+              disabled={!adding}
+              onClick={() => {
+                const label = library.buttons[adding].label;
+                const hiddenFigure = hidden.has(adding);
+                onCommit(addMoreThings(library, adding));
+                setAdding(undefined);
+                setNotice(
+                  hiddenFigure
+                    ? `A pasta “Mais coisas” entrou no lugar de “${label}” e está escondida, como ela estava. Mostre a pasta quando quiser.`
+                    : `A pasta “Mais coisas” entrou no lugar de “${label}”, que agora está dentro dela. Use Desfazer para voltar.`,
+                );
+              }}
+            >
+              Adicionar Mais coisas
+            </button>
+            <button type="button" className="link" onClick={() => setAdding(undefined)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
       {several && (
         <p className="moving-bar" role="status">
           Esconder várias: cada toque numa figura a esconde ou mostra.{' '}

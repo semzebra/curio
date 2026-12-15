@@ -267,6 +267,69 @@ export function setFolderDrawing(
   return { ...library, buttons: { ...library.buttons, [buttonId]: next } };
 }
 
+export const MORE_THINGS = { board: 'mais-coisas', button: 'pasta-mais-coisas' };
+
+/** Só quem não tem a pasta "Mais coisas" pode adicioná-la. */
+export const canAddMoreThings = (library: Library) =>
+  !library.boards[MORE_THINGS.board] &&
+  !library.buttons[MORE_THINGS.button] &&
+  folderBlocker(library, library.home) === null;
+
+/** Figuras da prancha inicial que podem trocar de lugar com a pasta: nunca o núcleo nem pastas. */
+export function moreThingsCandidates(library: Library): string[] {
+  const core = sharedIds(library);
+  return cellsOf(library, library.home).filter(
+    (id): id is string => id !== null && !core.has(id) && !library.buttons[id]?.opens,
+  );
+}
+
+/** A figura sugerida para dar o lugar à pasta: "dormir", se estiver na prancha inicial. */
+export function suggestedForMoreThings(library: Library): string | undefined {
+  const options = moreThingsCandidates(library);
+  return options.includes('dormir') ? 'dormir' : options.at(-1);
+}
+
+/**
+ * Põe a pasta "Mais coisas" no lugar de uma figura da prancha inicial, e a figura
+ * vai para dentro dela. A pasta fica escondida se a figura estava escondida,
+ * para a tela da criança não ganhar nada que a família não tenha escolhido.
+ */
+export function addMoreThings(library: Library, figureId: string): Library {
+  if (!canAddMoreThings(library) || !moreThingsCandidates(library).includes(figureId)) {
+    return library;
+  }
+  const index = cellsOf(library, library.home).indexOf(figureId);
+  const homeCells = cellsOf(library, library.home);
+  homeCells[index] = null;
+  const emptied: Library = {
+    ...library,
+    boards: {
+      ...library.boards,
+      [library.home]: { ...library.boards[library.home], cells: toRows(homeCells) },
+    },
+  };
+  const created = createFolder(
+    emptied,
+    { boardId: library.home, index },
+    { id: MORE_THINGS.board, label: 'mais coisas', symbol: 'mais-coisas' },
+  );
+  if (created === emptied) return library;
+  const core = new Set(coreLayout(library).map((c) => c.index));
+  const inside = cellsOf(created, MORE_THINGS.board);
+  const free = inside.findIndex((cell, i) => cell === null && !core.has(i));
+  inside[free] = figureId;
+  return {
+    ...created,
+    boards: {
+      ...created.boards,
+      [MORE_THINGS.board]: { ...created.boards[MORE_THINGS.board], cells: toRows(inside) },
+    },
+    hidden: library.hidden.includes(figureId)
+      ? [...library.hidden, MORE_THINGS.button]
+      : library.hidden,
+  };
+}
+
 /** Por que a figura não pode ser tirada agora; `null` quando pode. */
 export function removeBlocker(library: Library, id: string): string | null {
   const opens = library.buttons[id]?.opens;
@@ -303,9 +366,15 @@ export function removeButton(library: Library, id: string): Library {
   };
 }
 
+/** Onde "dormir" ficava na prancha inicial antes de existir a pasta "Mais coisas". */
+const LEGACY_SLEEP_INDEX = 16;
+
 /** Figuras do vocabulário original que não estão mais na prancha da família. */
 export const missingOriginals = (library: Library): string[] =>
-  Object.keys(vocabulary.buttons).filter((id) => !library.buttons[id]);
+  Object.keys(vocabulary.buttons).filter(
+    // "Mais coisas" não é uma figura que a família tirou: quem não a tem a adiciona à parte
+    (id) => !library.buttons[id] && id !== MORE_THINGS.button,
+  );
 
 /**
  * Traz de volta as figuras originais tiradas. Cada uma volta ao lugar de antes
@@ -326,6 +395,19 @@ export function restoreOriginals(library: Library): Library {
     let placed = false;
     for (const [boardId, board] of Object.entries(vocabulary.boards)) {
       const wanted = board.cells.flat().indexOf(id);
+      // prancha de antes de "Mais coisas": "dormir" volta ao lugar de sempre
+      if (id === 'dormir' && boardId === MORE_THINGS.board && !next.boards[boardId]) {
+        if (next.boards[library.home]) {
+          const flat = next.boards[library.home].cells.flat();
+          const at = flat[LEGACY_SLEEP_INDEX] === null ? LEGACY_SLEEP_INDEX : flat.indexOf(null);
+          if (at >= 0) {
+            flat[at] = id;
+            next.boards[library.home] = { ...next.boards[library.home], cells: toRows(flat) };
+            placed = true;
+          }
+        }
+        continue;
+      }
       if (wanted < 0 || !next.boards[boardId]) continue;
       const flat = next.boards[boardId].cells.flat();
       const at = flat[wanted] === null ? wanted : flat.indexOf(null);

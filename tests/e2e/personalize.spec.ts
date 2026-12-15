@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { menu, openAdult, openSettings, recordSpeech, spoken, typeCode } from './helpers';
 
@@ -103,7 +104,7 @@ test('arrastar uma figura para outra troca as duas de lugar', async ({ page }) =
   await openAdult(page);
   await menu(page, 'Prancha');
   const from = (await button(page, 'banheiro').boundingBox())!;
-  const to = (await button(page, 'dormir (escondida)').boundingBox())!;
+  const to = (await button(page, 'mamãe (escondida)').boundingBox())!;
   const mid = (box: typeof from) => [box.x + box.width / 2, box.y + box.height / 2] as const;
   await page.mouse.move(...mid(from));
   await page.mouse.down();
@@ -113,7 +114,7 @@ test('arrastar uma figura para outra troca as duas de lugar', async ({ page }) =
   await expect(page.getByRole('group', { name: /Ações de/ })).toHaveCount(0);
   // o aviso de cópia pode empurrar a página; o que vale é a posição relativa
   const after = (await button(page, 'banheiro').boundingBox())!;
-  const other = (await button(page, 'dormir (escondida)').boundingBox())!;
+  const other = (await button(page, 'mamãe (escondida)').boundingBox())!;
   expect(Math.abs(after.x - to.x)).toBeLessThan(2);
   expect(Math.abs(other.x - from.x)).toBeLessThan(2);
   expect(Math.abs(after.y - other.y - (to.y - from.y))).toBeLessThan(2);
@@ -278,13 +279,13 @@ test('só se tira uma pasta vazia, e a prancha dela sai junto', async ({ page })
 test('leva uma figura de uma prancha para outra', async ({ page }) => {
   await openAdult(page);
   await menu(page, 'Prancha');
-  await act(page, 'dormir (escondida)', 'Mover');
+  await act(page, 'mamãe (escondida)', 'Mover');
   await tab(page, 'Comidas');
-  await expect(page.locator('.moving-bar')).toContainText('Movendo “dormir”');
+  await expect(page.locator('.moving-bar')).toContainText('Movendo “mamãe”');
   await button(page, 'Espaço vazio 17').click();
-  await expect(button(page, 'dormir (escondida)')).toBeVisible();
+  await expect(button(page, 'mamãe (escondida)')).toBeVisible();
   await tab(page, 'Início');
-  await expect(button(page, 'dormir (escondida)')).toHaveCount(0);
+  await expect(button(page, 'mamãe (escondida)')).toHaveCount(0);
 
   // palavra do núcleo não muda de prancha
   await act(page, 'quero', 'Mover');
@@ -453,12 +454,13 @@ test('imprimir: uma folha A4 por prancha, e o PDF tem uma página para cada', as
     const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
     return (pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
   };
-  await expect(page.getByRole('region', { name: /Folha:/ })).toHaveCount(4);
-  expect(await pages()).toBe(4);
+  await expect(page.getByRole('region', { name: /Folha:/ })).toHaveCount(5);
+  expect(await pages()).toBe(5);
 
   // escolher só duas pranchas
   await page.getByRole('checkbox', { name: 'Pasta Brinquedos' }).uncheck();
   await page.getByRole('checkbox', { name: 'Pasta Sentir' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Pasta Mais coisas' }).uncheck();
   await expect(page.getByRole('region', { name: /Folha:/ })).toHaveCount(2);
   expect(await pages()).toBe(2);
 
@@ -566,4 +568,80 @@ test('restaurar avisa quando o aparelho tem mudanças fora de qualquer cópia', 
   });
   await page.locator('input[type=file]').setInputFiles(path);
   await expect.poll(() => question).toContain('serão perdidas');
+});
+
+/** Cópia de segurança de quem instalou antes da pasta Mais coisas: "dormir" na prancha inicial. */
+function oldBackup() {
+  const vocabulary = JSON.parse(readFileSync('src/data/vocabulary.json', 'utf8'));
+  const { 'mais-coisas': _board, ...boards } = vocabulary.boards;
+  const { 'pasta-mais-coisas': _folder, ...buttons } = vocabulary.buttons;
+  boards.inicio.cells[2][4] = 'dormir';
+  return JSON.stringify({
+    app: 'curio',
+    format: 1,
+    createdAt: 1_700_000_000_000,
+    settings: {},
+    library: { ...vocabulary, boards, buttons, hidden: [] },
+    routine: {},
+    calm: {},
+    media: [],
+  });
+}
+
+test('prancha antiga continua igual; Mais coisas é adicionada à mão e dá para desfazer', async ({
+  page,
+}) => {
+  await openAdult(page);
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.getByLabel('Restaurar cópia').setInputFiles({
+    name: 'antiga.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(oldBackup()),
+  });
+  await expect(page.getByRole('status').first()).toContainText('restaurada');
+  await menu(page, 'Prancha');
+  await expect(button(page, 'dormir')).toBeVisible();
+  await expect(button(page, 'mais coisas')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Trazer de volta as originais/ })).toHaveCount(0);
+
+  const before = (await button(page, 'dormir').boundingBox())!;
+  await button(page, 'Adicionar Mais coisas').click();
+  const panel = page.getByRole('group', { name: 'Adicionar Mais coisas' });
+  await expect(panel).toContainText('Dá para desfazer');
+  await expect(panel.getByLabel('Qual figura troca de lugar?')).toHaveValue('dormir');
+  // o núcleo nunca é oferecido
+  await expect(panel.getByRole('option', { name: 'quero' })).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Adicionar Mais coisas' }).click();
+  const folder = (await button(page, 'mais coisas').boundingBox())!;
+  expect(Math.abs(folder.x - before.x)).toBeLessThan(2);
+  await expect(button(page, 'dormir')).toHaveCount(0);
+
+  await button(page, 'Desfazer').click();
+  await expect(button(page, 'dormir')).toBeVisible();
+  await expect(button(page, 'mais coisas')).toHaveCount(0);
+});
+
+test('instalação nova já traz Mais coisas com "dormir" dentro', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await expect(page.getByRole('button', { name: 'Adicionar Mais coisas' })).toHaveCount(0);
+  await tab(page, 'Mais coisas');
+  await expect(button(page, 'dormir')).toBeVisible();
+});
+
+test('imprimir: pasta dentro de pasta ganha folha própria, com o caminho no título', async ({
+  page,
+}) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await tab(page, 'Comidas');
+  await newFolder(page, 17, 'doces');
+  await menu(page, 'Imprimir');
+  await expect(page.getByRole('region', { name: /Folha:/ })).toHaveCount(6);
+  const sheet = page.getByRole('region', { name: 'Folha: Pasta Comidas › Doces' });
+  await expect(sheet).toBeVisible();
+  // a folha mostra o núcleo nas mesmas posições da tela
+  await expect(sheet.locator('.cell').first()).toBeVisible();
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect((pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(6);
 });
