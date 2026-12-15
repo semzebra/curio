@@ -5,6 +5,7 @@ import { Match } from '../activities/Match';
 import { Sing } from '../activities/Sing';
 import { AdultShell, type AdultPage } from '../adult/AdultShell';
 import { BoardEditor } from '../adult/BoardEditor';
+import { BoardSearch } from '../adult/BoardSearch';
 import { FigureEditor } from '../adult/FigureEditor';
 import { Gate } from '../adult/Gate';
 import {
@@ -79,7 +80,12 @@ export function App() {
     page: 'home',
     from: 'board',
   });
-  const [editing, setEditing] = useState({ boardId: '', index: 0, folder: false });
+  const [editing, setEditing] = useState<{
+    boardId: string;
+    index: number;
+    folder: boolean;
+    initial?: { label: string; symbol: string };
+  }>({ boardId: '', index: 0, folder: false });
   const [sentence, setSentence] = useState<Sentence>([]);
   const [message, setMessage] = useState('');
 
@@ -304,6 +310,7 @@ export function App() {
             boardId={boardId}
             index={editing.index}
             newFolder={editing.folder}
+            initial={editing.initial}
             onCommit={(next, added) => store.commit(next, added)}
             onClose={() => go('adult')}
           />
@@ -327,6 +334,16 @@ export function App() {
               setEditing({ boardId, index, folder });
               go('figure');
             }}
+            search={
+              <BoardSearch
+                onCommit={commit}
+                onBoard={(id) => setEditing({ boardId: id, index: 0, folder: false })}
+                onNewFigure={(target, index, initial) => {
+                  setEditing({ boardId: target, index, folder: false, initial });
+                  go('figure');
+                }}
+              />
+            }
           />
         ) : page === 'routine' ? (
           <RoutinePage

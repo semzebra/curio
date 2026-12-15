@@ -789,3 +789,66 @@ button:disabled {
   font-weight: 700;
   text-decoration: none;
 }
+
+.board-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.board-search h2 {
+  margin: 0;
+}
+.search-hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.search-hits li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.search-hits li img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.search-hits li div {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+}
+.search-create {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 2px solid var(--chestnut);
+  border-radius: 16px;
+  background: #f4e4df;
+}
+.search-create p {
+  margin: 0;
+}
+.drawing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drawing img {
+  width: 40px;
+  height: 40px;
+}
+.drawing[aria-pressed='true'] {
+  border-color: var(--chestnut);
+  background: #fff;
+  font-weight: 700;
+}

@@ -645,3 +645,51 @@ test('imprimir: pasta dentro de pasta ganha folha própria, com o caminho no tí
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
   expect((pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(6);
 });
+
+test('busca: acha sem acento e mostra a figura escondida em um toque', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await page.getByRole('searchbox').fill('MAMAE');
+  await expect(page.getByText('Início › mamãe · escondida')).toBeVisible();
+  await button(page, 'Mostrar “mamãe”').click();
+  await expect(page.getByRole('status').filter({ hasText: 'agora aparece' })).toBeVisible();
+  await button(page, 'Voltar à criança').click();
+  await expect(button(page, 'mamãe')).toBeVisible();
+});
+
+test('busca: figura numa pasta escondida mostra o caminho inteiro e revela a pasta', async ({
+  page,
+}) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await page.getByRole('searchbox').fill('bola');
+  await expect(
+    page.getByText('Início › Brinquedos › bola · escondida (pasta brinquedos'),
+  ).toBeVisible();
+  await button(page, 'Mostrar “bola”').click();
+  await button(page, 'Voltar à criança').click();
+  await expect(button(page, 'brinquedos')).toBeVisible();
+});
+
+test('busca: palavra com desenho se cria em dois toques, na pasta sugerida', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await page.getByRole('searchbox').fill('escola');
+  await expect(page.getByText('Não há “escola” na prancha.')).toBeVisible();
+  await expect(page.getByLabel('Em qual pasta?')).toHaveValue('mais-coisas');
+  // toque 1: criar; toque 2: salvar
+  await button(page, 'Criar “escola” com este desenho').click();
+  await expect(page.getByLabel('Nome que aparece')).toHaveValue('escola');
+  await button(page, 'Salvar').click();
+  await expect(page.getByRole('heading', { name: 'Pasta Mais coisas' })).toBeVisible();
+  await expect(button(page, 'escola')).toBeVisible();
+});
+
+test('busca: sem desenho, oferece foto ou outro desenho', async ({ page }) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await page.getByRole('searchbox').fill('zebra');
+  await expect(page.getByText(/Não há desenho com esse nome/)).toBeVisible();
+  await button(page, 'Criar “zebra” com foto ou outro desenho').click();
+  await expect(page.getByLabel('Nome que aparece')).toHaveValue('zebra');
+});

@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { findRounds } from '../../src/activities/rounds';
 import { decodeBackup, encodeBackup } from '../../src/data/backup';
 import {
+  boardsWithRoom,
+  firstFree,
+  normalizeText,
+  revealFigure,
+  searchLibrary,
+  suggestFolder,
   addMoreThings,
   canAddMoreThings,
   moreThingsCandidates,
@@ -418,5 +424,79 @@ describe('pasta Mais coisas', () => {
 
   it('a pasta com "dormir" dentro não sai até esvaziar', () => {
     expect(removeBlocker(library(), 'pasta-mais-coisas')).not.toBeNull();
+  });
+});
+
+describe('busca "O que a criança quer dizer?"', () => {
+  it('ignora acento e maiúscula, em nome e em texto falado', () => {
+    expect(normalizeText('  ÁGUA Pão ')).toBe('agua pao');
+    const lib = library();
+    expect(searchLibrary(lib, 'AGUA').map((h) => h.id)).toContain('agua');
+    expect(searchLibrary(lib, 'pao de').map((h) => h.id)).toContain('pao-de-queijo');
+    const spoken = saveButton(
+      lib,
+      { id: 'custom-1', label: 'vovó', speech: 'Vó Maria', symbol: 'curio', wordClass: 'person' },
+      'comidas',
+      16,
+    );
+    expect(searchLibrary(spoken, 'vo maria').map((h) => h.id)).toEqual(['custom-1']);
+    expect(searchLibrary(lib, '   ')).toEqual([]);
+    expect(searchLibrary(lib, 'zzzz')).toEqual([]);
+  });
+
+  it('mostra o caminho inteiro até a figura', () => {
+    const lib = createFolder(
+      library(),
+      { boardId: 'comidas', index: 16 },
+      {
+        id: 'doces',
+        label: 'doces',
+        symbol: 'comidas',
+      },
+    );
+    const withFigure = saveButton(
+      lib,
+      { id: 'custom-1', label: 'brigadeiro', symbol: 'curio', wordClass: 'noun' },
+      'doces',
+      2,
+    );
+    const [hit] = searchLibrary(withFigure, 'brigadeiro');
+    expect([...hit.path, hit.label].join(' › ')).toBe('Início › Comidas › Doces › brigadeiro');
+    expect(searchLibrary(library(), 'quero')[0].path).toEqual(['Início']);
+  });
+
+  it('figura escondida e pasta escondida do caminho aparecem, e mostrar revela as duas', () => {
+    let lib = toggleHidden(library(), 'pasta-comidas');
+    lib = toggleHidden(lib, 'banana');
+    const [hit] = searchLibrary(lib, 'banana');
+    expect(hit.hidden).toBe(true);
+    expect(hit.hiddenFolders).toEqual(['pasta-comidas']);
+    const shown = revealFigure(lib, 'banana');
+    expect(shown.hidden).toEqual([]);
+    expect(shown.boards).toEqual(lib.boards);
+    // só a pasta escondida: a figura em si continua como estava
+    const onlyFolder = revealFigure(toggleHidden(library(), 'pasta-comidas'), 'maca');
+    expect(onlyFolder.hidden).toEqual([]);
+  });
+
+  it('nunca empurra figuras: só oferece pastas com espaço vazio', () => {
+    const lib = library();
+    expect(firstFree(lib, 'inicio')).toBe(-1);
+    expect(boardsWithRoom(lib).map((b) => b.id)).not.toContain('inicio');
+    expect(boardsWithRoom(lib).map((b) => b.id)).toContain('comidas');
+    expect(firstFree(lib, 'comidas')).toBe(position(lib, 'comidas', 'iogurte') + 1);
+    const flat = lib.boards.comidas.cells.flat();
+    expect(flat.filter((id) => id === null)).toHaveLength(2);
+  });
+
+  it('sugere a pasta do desenho, ou Mais coisas quando não há', () => {
+    const lib = library();
+    expect(suggestFolder(lib, 'banana')).toBe('comidas');
+    expect(suggestFolder(lib, 'bola')).toBe('brinquedos');
+    expect(suggestFolder(lib, 'escola')).toBe('mais-coisas');
+    expect(suggestFolder(lib, 'eu')).toBe('mais-coisas');
+    const without = { ...lib, boards: { ...lib.boards } };
+    delete without.boards['mais-coisas'];
+    expect(suggestFolder(without, 'escola')).toBe('inicio');
   });
 });
