@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { findRounds } from '../../src/activities/rounds';
 import { decodeBackup, encodeBackup } from '../../src/data/backup';
 import {
+  addMoreThings,
+  canAddMoreThings,
+  moreThingsCandidates,
+  showStarter,
+  suggestedForMoreThings,
   boardPath,
   boardTree,
   canRemove,
@@ -129,12 +134,12 @@ describe('edição da prancha', () => {
     let lib = removeButton(library(), 'agua');
     const slot = position(library(), 'comidas', 'agua');
     // 'brinquedos' tem lugar vazio? usa a posição de 'agua' em comidas, agora livre
-    const from = { boardId: 'inicio', index: position(lib, 'inicio', 'dormir') };
+    const from = { boardId: 'inicio', index: position(lib, 'inicio', 'mamae') };
     const to = { boardId: 'comidas', index: slot };
     expect(moveBlocker(lib, from, to)).toBeNull();
     lib = moveButton(lib, from, to);
-    expect(position(lib, 'comidas', 'dormir')).toBe(slot);
-    expect(position(lib, 'inicio', 'dormir')).toBe(-1);
+    expect(position(lib, 'comidas', 'mamae')).toBe(slot);
+    expect(position(lib, 'inicio', 'mamae')).toBe(-1);
     expect(parseLibrary(lib)).not.toBeNull();
   });
 
@@ -315,5 +320,103 @@ describe('pastas da família', () => {
     const next = removeButton(lib, 'pasta-doces');
     expect(next.boards.doces).toBeUndefined();
     expect(next.buttons['pasta-doces']).toBeUndefined();
+  });
+});
+
+describe('pasta Mais coisas', () => {
+  /** A prancha de quem instalou antes da pasta existir: "dormir" na prancha inicial. */
+  const old = () => {
+    const lib = library();
+    const home = lib.boards.inicio.cells.flat();
+    home[16] = 'dormir';
+    lib.boards.inicio = {
+      ...lib.boards.inicio,
+      cells: [home.slice(0, 6), home.slice(6, 12), home.slice(12)],
+    };
+    delete lib.boards['mais-coisas'];
+    delete lib.buttons['pasta-mais-coisas'];
+    return lib;
+  };
+
+  it('instalação nova: a pasta fica no lugar de "dormir" e "dormir" vai para dentro', () => {
+    const lib = library();
+    expect(lib.boards.inicio.cells.flat()[16]).toBe('pasta-mais-coisas');
+    expect(lib.boards['mais-coisas'].cells.flat()).toContain('dormir');
+    expect(lib.boards.inicio.cells.flat()).not.toContain('dormir');
+    // o núcleo fica nas mesmas posições da pasta nova
+    for (const { index, id } of coreLayout(lib)) {
+      expect(lib.boards['mais-coisas'].cells.flat()[index]).toBe(id);
+    }
+    expect(canAddMoreThings(lib)).toBe(false);
+  });
+
+  it('"Só as 9 do começo" esconde a pasta e não move nem duplica nada', () => {
+    const lib = library();
+    const start = showStarter(lib);
+    expect(start.boards).toEqual(lib.boards);
+    expect(start.hidden).toContain('pasta-mais-coisas');
+    expect(new Set(start.hidden).size).toBe(start.hidden.length);
+    expect(visibleCells(start, 'inicio').filter(Boolean)).toHaveLength(9);
+    expect(showStarter(start)).toEqual(start);
+  });
+
+  it('prancha antiga: nada muda sozinho, e as originais não oferecem a pasta', () => {
+    const lib = old();
+    expect(parseLibrary(JSON.parse(JSON.stringify(lib)))).toEqual(lib);
+    expect(missingOriginals(lib)).toEqual([]);
+    expect(restoreOriginals(lib)).toEqual(lib);
+    expect(canAddMoreThings(lib)).toBe(true);
+  });
+
+  it('prancha antiga: "dormir" tirada volta ao lugar de sempre', () => {
+    const lib = removeButton(old(), 'dormir');
+    expect(missingOriginals(lib)).toEqual(['dormir']);
+    const back = restoreOriginals(lib);
+    expect(back.boards.inicio.cells.flat()[16]).toBe('dormir');
+    expect(back.boards['mais-coisas']).toBeUndefined();
+  });
+
+  it('adicionar à mão leva ao mesmo que a instalação nova, sem mexer no resto', () => {
+    const before = old();
+    const after = addMoreThings(before, 'dormir');
+    expect(after.boards).toEqual(library().boards);
+    expect(after.buttons).toEqual(library().buttons);
+    // as outras figuras da prancha inicial ficam onde estavam
+    before.boards.inicio.cells.flat().forEach((id, i) => {
+      if (id !== 'dormir') expect(after.boards.inicio.cells.flat()[i]).toBe(id);
+    });
+    expect(canAddMoreThings(after)).toBe(false);
+    expect(addMoreThings(after, 'mamae')).toBe(after);
+  });
+
+  it('nunca sugere nem aceita o núcleo ou uma pasta', () => {
+    const lib = old();
+    expect(suggestedForMoreThings(lib)).toBe('dormir');
+    const options = moreThingsCandidates(lib);
+    for (const id of ['quero', 'mais', 'sim', 'pasta-comidas']) expect(options).not.toContain(id);
+    expect(addMoreThings(lib, 'quero')).toBe(lib);
+    expect(addMoreThings(lib, 'pasta-comidas')).toBe(lib);
+    const without = removeButton(lib, 'dormir');
+    expect(suggestedForMoreThings(without)).not.toBe('dormir');
+    expect(suggestedForMoreThings(without)).toBeDefined();
+  });
+
+  it('a pasta herda o estado escondido da figura que saiu', () => {
+    const hiddenSleep = toggleHidden(old(), 'dormir');
+    const added = addMoreThings(hiddenSleep, 'dormir');
+    expect(added.hidden).toContain('pasta-mais-coisas');
+    expect(addMoreThings(old(), 'dormir').hidden).toEqual([]);
+  });
+
+  it('cópia de segurança antiga abre igual, e a pasta ainda pode ser adicionada', async () => {
+    const lib = old();
+    const text = await encodeBackup(lib, DEFAULT_SETTINGS, [], 1, DEFAULT_ROUTINE);
+    const back = decodeBackup(text).library;
+    expect(back.boards).toEqual(lib.boards);
+    expect(canAddMoreThings(back)).toBe(true);
+  });
+
+  it('a pasta com "dormir" dentro não sai até esvaziar', () => {
+    expect(removeBlocker(library(), 'pasta-mais-coisas')).not.toBeNull();
   });
 });

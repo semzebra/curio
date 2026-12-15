@@ -222,6 +222,9 @@ F["massinha"] = r(28, 96, 76, 84, 10, YELLOW) + e(66, 96, 38, 12, ORANGE) + c(66
 F["livro"] = p("M100 52C76 32 42 30 16 40v128c28-10 60-8 84 12 24-20 56-22 84-12V40c-26-10-60-8-84 12z", BLUE) + p("M100 58C80 42 52 40 28 46v106c26-6 52-2 72 14zM100 58c20-16 48-18 72-12v106c-26-6-52-2-72 14z", W) + estrela(64, 100, 24) + coracao(136, 102, 0.8) + p("M100 58v108", "none")
 F["musica"] = curio(86, 118, 0.95, cantando=True) + nota(150, 34) + nota(26, 30, TEAL)
 
+# ---------- mais coisas (pasta) ----------
+F["mais-coisas"] = g(F["bola"], "translate(60 2) scale(.62)") + g(F["livro"], "translate(0 70) scale(.6)") + g(F["blocos"], "translate(92 80) scale(.56)")
+
 # ---------- sentimentos ----------
 
 

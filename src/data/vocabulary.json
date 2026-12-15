@@ -116,6 +116,13 @@
       "wordClass": "folder",
       "opens": "brinquedos"
     },
+    "pasta-mais-coisas": {
+      "id": "pasta-mais-coisas",
+      "label": "mais coisas",
+      "symbol": "mais-coisas",
+      "wordClass": "folder",
+      "opens": "mais-coisas"
+    },
     "pasta-sentir": {
       "id": "pasta-sentir",
       "label": "sentir",
@@ -293,7 +300,7 @@
       "cells": [
         ["eu", "quero", "comer", "beber", "mamae", "pasta-comidas"],
         ["mais", "ajuda", "brincar", "banheiro", "papai", "pasta-brinquedos"],
-        ["sim", "nao", "acabou", "parar", "dormir", "pasta-sentir"]
+        ["sim", "nao", "acabou", "parar", "pasta-mais-coisas", "pasta-sentir"]
       ]
     },
     "comidas": {
@@ -321,6 +328,15 @@
         ["eu", "quero", "feliz", "triste", "bravo", "medo"],
         ["mais", "ajuda", "cansado", "calmo", "dor", "abraco"],
         ["sim", "nao", "barulho", null, null, null]
+      ]
+    },
+    "mais-coisas": {
+      "id": "mais-coisas",
+      "name": "Mais coisas",
+      "cells": [
+        ["eu", "quero", "dormir", null, null, null],
+        ["mais", "ajuda", null, null, null, null],
+        ["sim", "nao", null, null, null, null]
       ]
     }
   }
