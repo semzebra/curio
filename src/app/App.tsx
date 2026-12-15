@@ -6,6 +6,7 @@ import { Sing } from '../activities/Sing';
 import { AdultShell, type AdultPage } from '../adult/AdultShell';
 import { BoardEditor } from '../adult/BoardEditor';
 import { BoardSearch } from '../adult/BoardSearch';
+import { ExchangePage } from '../adult/ExchangePage';
 import { ThemesPage } from '../adult/ThemesPage';
 import { FigureEditor } from '../adult/FigureEditor';
 import { Gate } from '../adult/Gate';
@@ -89,7 +90,7 @@ export function App() {
   }>({ boardId: '', index: 0, folder: false });
   const [sentence, setSentence] = useState<Sentence>([]);
   const [message, setMessage] = useState('');
-  const [themes, setThemes] = useState(false);
+  const [sub, setSub] = useState<'themes' | 'exchange'>();
 
   if (!store.state)
     return (
@@ -302,7 +303,7 @@ export function App() {
         onChildMode={toBoard}
         onPage={(next) => {
           setMessage('');
-          setThemes(false);
+          setSub(undefined);
           setPage(next);
           go('adult');
         }}
@@ -326,21 +327,31 @@ export function App() {
             onShareBackup={canShareBackup() ? () => void shareBackup() : undefined}
             onRestore={(file) => void restore(file)}
           />
-        ) : page === 'board' && themes ? (
+        ) : page === 'board' && sub === 'exchange' ? (
+          <ExchangePage
+            onCommit={(next, added) =>
+              void store.commit(next, added).catch(() => setMessage('Não foi possível salvar.'))
+            }
+            onUndo={() => void store.undo()}
+            canUndo={history.length > 0}
+            onBack={() => setSub(undefined)}
+          />
+        ) : page === 'board' && sub === 'themes' ? (
           <ThemesPage
             onCommit={commit}
             onUndo={() => void store.undo()}
             canUndo={history.length > 0}
             onOpenBoard={(id) => {
               setEditing({ boardId: id, index: 0, folder: false });
-              setThemes(false);
+              setSub(undefined);
             }}
-            onBack={() => setThemes(false)}
-            onAddMoreThings={() => setThemes(false)}
+            onBack={() => setSub(undefined)}
+            onAddMoreThings={() => setSub(undefined)}
           />
         ) : page === 'board' ? (
           <BoardEditor
-            onThemes={() => setThemes(true)}
+            onThemes={() => setSub('themes')}
+            onExchange={() => setSub('exchange')}
             boardId={boardId}
             onBoard={(id) => setEditing({ boardId: id, index: 0, folder: false })}
             onCommit={commit}

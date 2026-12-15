@@ -733,3 +733,69 @@ test('temas: sem Mais coisas, explica e leva ao editor', async ({ page }) => {
   await expect(button(page, 'Adicionar Mais coisas')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Prancha inicial' })).toBeVisible();
 });
+
+test('trocar pranchas: exporta .obz, importa como pasta nova e recusa arquivo inválido', async ({
+  page,
+}) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await button(page, 'Trocar pranchas').click();
+  await expect(page.getByText(/são dados da criança/)).toBeVisible();
+
+  // exporta só a pasta Comidas
+  await page.getByLabel('O que levar').selectOption('comidas');
+  const download = page.waitForEvent('download');
+  await button(page, 'Entendi, exportar .obz').click();
+  const saved = await download;
+  expect(saved.suggestedFilename()).toMatch(/\.obz$/);
+  const file = await saved.path();
+  await expect(page.getByRole('status').filter({ hasText: 'dados da criança' })).toBeVisible();
+
+  // importa: sempre pasta nova, na pasta escolhida
+  await page.getByLabel('Arquivo de prancha').setInputFiles(file);
+  const report = page.getByRole('group', { name: 'O que vai entrar' });
+  await expect(report).toContainText('1 prancha');
+  await expect(page.getByLabel('Em qual pasta?')).toHaveValue('mais-coisas');
+  await button(page, 'Importar como pasta nova').click();
+  await expect(page.getByRole('status').filter({ hasText: 'Pasta importada' })).toBeVisible();
+  await button(page, 'Voltar à prancha').click();
+  await tab(page, 'Mais coisas');
+  await act(page, 'comidas', 'Abrir');
+  await expect(page.getByRole('navigation', { name: 'Onde você está' })).toContainText(
+    'Início › Mais coisas › Comidas',
+  );
+  // as figuras da pasta original continuam intactas, e a cópia traz as mesmas
+  await expect(button(page, 'banana')).toBeVisible();
+
+  // desfazer tira a pasta importada
+  await button(page, 'Desfazer').click();
+  await tab(page, 'Mais coisas');
+  await expect(button(page, 'comidas')).toHaveCount(0);
+
+  // arquivo que não é prancha
+  await button(page, 'Trocar pranchas').click();
+  await page.getByLabel('Arquivo de prancha').setInputFiles({
+    name: 'x.obz',
+    mimeType: 'application/zip',
+    buffer: Buffer.from('isto não é um zip'),
+  });
+  await expect(page.getByRole('status').filter({ hasText: 'não é uma prancha' })).toBeVisible();
+});
+
+test('trocar pranchas: prancha inteira mostra o que fica de fora e pede confirmação', async ({
+  page,
+}) => {
+  await openAdult(page);
+  await menu(page, 'Prancha');
+  await button(page, 'Trocar pranchas').click();
+  const download = page.waitForEvent('download');
+  await button(page, 'Entendi, exportar .obz').click();
+  const file = await (await download).path();
+  await page.getByLabel('Arquivo de prancha').setInputFiles(file);
+  const report = page.getByRole('group', { name: 'O que vai entrar' });
+  await expect(report).toContainText('ficam de fora');
+  await expect(report).toContainText('a pasta passa do segundo nível');
+  await expect(button(page, 'Importar assim mesmo')).toBeVisible();
+  await button(page, 'Cancelar').click();
+  await expect(report).toHaveCount(0);
+});

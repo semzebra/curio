@@ -31,6 +31,7 @@ type Props = {
   /** busca de palavras, logo abaixo do título */
   search?: ReactNode;
   onThemes?: () => void;
+  onExchange?: () => void;
 };
 
 /** Mockup 19, com mover e desfazer. */
@@ -43,6 +44,7 @@ export function BoardEditor({
   onFigure,
   search,
   onThemes,
+  onExchange,
 }: Props) {
   const { library, src } = useChild();
   const [selected, setSelected] = useState<number>();
@@ -224,6 +226,11 @@ export function BoardEditor({
           <button type="button" className="primary" onClick={newFigure}>
             Nova figura
           </button>
+          {onExchange && (
+            <button type="button" className="outline" onClick={onExchange}>
+              Trocar pranchas
+            </button>
+          )}
           {onThemes && (
             <button type="button" className="outline" onClick={onThemes}>
               Temas

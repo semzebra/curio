@@ -902,3 +902,24 @@ button:disabled {
   height: 64px;
   object-fit: contain;
 }
+
+.warning-text {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 6px solid var(--chestnut);
+  background: #f4e4df;
+  border-radius: 8px;
+}
+.import-report {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 2px solid var(--chestnut);
+  border-radius: 16px;
+  background: #f4e4df;
+}
+.import-report p,
+.import-report ul {
+  margin: 0;
+}

@@ -114,7 +114,7 @@ export function saveButton(
 const cellsOf = (library: Library, boardId: string) => library.boards[boardId]?.cells.flat() ?? [];
 
 /** A prancha e todas as que se alcançam abrindo pastas a partir dela. */
-function reachable(library: Library, boardId: string): Set<string> {
+export function reachable(library: Library, boardId: string): Set<string> {
   const seen = new Set<string>();
   const visit = (id: string) => {
     if (seen.has(id) || !library.boards[id]) return;
@@ -168,7 +168,7 @@ export function boardTree(library: Library): { id: string; name: string; depth: 
   return [...items, ...orphans];
 }
 
-const depthOf = (library: Library, boardId: string) =>
+export const depthOf = (library: Library, boardId: string) =>
   (walk(library).find((item) => item.id === boardId)?.path.length ?? 2) - 1;
 
 /** Quantos níveis de pasta existem abaixo desta prancha. */
